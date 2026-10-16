@@ -1,18 +1,12 @@
-import type { Response, Request, NextFunction } from "express";
+import type { Response, Request } from "express";
 
 //Obtener todos los datos
-export const getPagos = async (
-  req: Request,
-  res: Response,
-) => {
+export const getPagos = async (req: Request, res: Response) => {
   try {
-    const data = [
-      {
-        name: "Neymar",
-      },
-    ];
-
-    res.json(data).status(200);
+    const data = {
+      name: "Neymar",
+    };
+    res.status(200).json(data);
   } catch (error) {
     console.error(error);
     return res.status(500).send({ message: "Problema al obtener los pagos" });
@@ -22,7 +16,7 @@ export const getPagos = async (
 //Obtener pago
 export const getPago = async (req: Request, res: Response) => {
   try {
-    const id = req.params.id
+    const id = req.params.id;
     //Enviar dato
 
     res.send({ id: id, data: "dato" });
@@ -38,7 +32,7 @@ export const crearPago = async (req: Request, res: Response) => {
     const data = req.body;
     console.log(data);
 
-    res.send({ message: "Guardado correctamente", data: data }).status(201);
+    res.status(201).send({ message: "Guardado correctamente", data: data });
   } catch (error) {
     console.error(error);
     return res.status(500).send({ message: "Problema al crear el pago" });
@@ -56,9 +50,8 @@ export const editarPago = async (req: Request, res: Response) => {
 
     // Aquí posteriormente actualizarás el pago en la base de datos
 
-    res.send({
-      id: id,
-      data: data,
+    res.status(200).send({
+      message: "Actualizado correctamente",
     });
   } catch (error) {
     console.error(error);
@@ -73,7 +66,7 @@ export const eliminarPagos = async (req: Request, res: Response) => {
 
     // Aquí posteriormente eliminarás el pago de la base de datos
     console.log(id);
-    res.status(204).send({ id: id });
+    res.status(204).send();
   } catch (error) {
     console.error(error);
     return res.status(500).send({ message: "Problema al eliminar el pago" });

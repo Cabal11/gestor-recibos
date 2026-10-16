@@ -9,7 +9,7 @@ export const obtenerContratos = async (req: Request, res: Response) => {
   try {
     // Aquí posteriormente consultarás la base de datos
 
-    res.status(200).send("Lista de contratos");
+    res.status(200).send({message: "Lista de contratos"});
   } catch (error) {
     console.error("Error al obtener los contratos", error);
     return res
