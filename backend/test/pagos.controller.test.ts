@@ -23,9 +23,7 @@ describe("Route pagos", () => {
 
     test("should response with a 200 status code and a body", () => {
       expect(response.statusCode).toBe(200);
-      expect(response.body).toEqual({
-        name: "Neymar",
-      });
+      expect(response.body).toEqual(data);
     });
   });
 
@@ -49,6 +47,7 @@ describe("Route pagos", () => {
     });
   });
 
+  // ------------UPDATE-------------------
   describe("PUT /api/pagos/:id", () => {
     test("should response with a 200 status code and a message", async () => {
       const response = await request(app).put("/api/pagos/2").send(data);
@@ -73,8 +72,15 @@ describe("Route pagos", () => {
       expect(response.statusCode).toBe(400);
       expect(response.body.message).toBe("Datos invalidos");
     });
+    test("it returns a 404 status code and a message if the ID not exist", async () => {
+      const response = await request(app).put("/api/pagos/5");
+      expect(response.statusCode).toBe(404);
+      expect(response.body.message).toBe("El pago no existe");
+    });
   });
 
+
+  // -------------DELETE--------------
   describe("DELETE /api/pagos/:id", () => {
     test("should returns a 200 status code and a message if the ID is valid", async () => {
       const response = await request(app).delete("/api/pagos/2");
@@ -85,6 +91,12 @@ describe("Route pagos", () => {
       const response = await request(app).delete("/api/pagos/j");
       expect(response.statusCode).toBe(400);
       expect(response.body.message).toBe("Datos invalidos");
+    });
+
+    test("it returns a 404 status code and a message if the ID not exist", async () => {
+      const response = await request(app).delete("/api/pagos/5");
+      expect(response.statusCode).toBe(404);
+      expect(response.body.message).toBe("El pago no existe");
     });
   });
 });

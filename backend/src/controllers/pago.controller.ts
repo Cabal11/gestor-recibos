@@ -1,74 +1,40 @@
 import type { Response, Request } from "express";
+import * as pagoService from "../services/pago.services.ts";
 
-//Obtener todos los datos
+//-----------Obtener todos los datos----------------
 export const getPagos = async (req: Request, res: Response) => {
-  try {
-    const data = {
-      name: "Neymar",
-    };
-    res.status(200).json(data);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).send({ message: "Problema al obtener los pagos" });
-  }
+  const data = await pagoService.getAllPago();
+  res.status(200).json(data);
 };
 
-//Obtener pago
+//--------------Obtener pago-------------------
 export const getPago = async (req: Request, res: Response) => {
-  try {
-    const id = req.params.id;
-    //Enviar dato
-
-    res.send({ id: id, data: "dato" });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).send({ message: "Problema al obtener el pago" });
-  }
+  //Enviar dato
+  const data = await pagoService.getPagoById(Number(req.params.id));
+  res.status(200).send({ data });
 };
 
-//Crear nuevo registro
+//-----------------Crear nuevo pago-----------------
 export const crearPago = async (req: Request, res: Response) => {
-  try {
-    const data = req.body;
-    console.log(data);
+ await pagoService.createPago(req.body);
 
-    res.status(201).send({ message: "Guardado correctamente", data: data });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).send({ message: "Problema al crear el pago" });
-  }
+  res.status(201).send({ message: "Guardado correctamente", });
 };
 
-// Editar pago
+//------------------Editar pago----------------------
 export const editarPago = async (req: Request, res: Response) => {
-  try {
-    const id = req.params.id;
-    const data = req.body;
+  // Update pago at database
+  const update = await pagoService.updatePago(Number(req.params.id), req.body);
 
-    console.log(id);
-    console.log(data);
-
-    // Aquí posteriormente actualizarás el pago en la base de datos
-
-    res.status(200).send({
-      message: "Actualizado correctamente",
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).send({ message: "Problema al actualizar el pago" });
-  }
+  res.status(200).send({
+    message: "Actualizado correctamente",
+    update,
+  });
 };
 
 // Eliminar pago
 export const eliminarPagos = async (req: Request, res: Response) => {
-  try {
-    const id = req.params.id;
-
-    // Aquí posteriormente eliminarás el pago de la base de datos
-    console.log(id);
-    res.status(204).send();
-  } catch (error) {
-    console.error(error);
-    return res.status(500).send({ message: "Problema al eliminar el pago" });
-  }
+  // Delete pago
+  await pagoService.deletePago(Number(req.params.id));
+  res.status(204).send();
 };

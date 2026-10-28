@@ -1,0 +1,59 @@
+import { Prisma } from "../../generated/prisma/client.ts";
+import { prisma } from "../lib/prisma.ts";
+import { AppError } from "../utils/AppError.ts";
+
+//------------Obtener todos los pagos-----------
+export async function getAllPago() {
+  return prisma.pago.findMany({
+    take: 50,
+    orderBy: { id: "desc" },
+  });
+}
+
+// ---------- Obtener un pago ----------
+export async function getPagoById(id: number) {
+  const pago = await prisma.pago.findUnique({ where: { id } }); // devuelve null si no existe
+
+  if (!pago) {
+    throw new AppError(404, "El pago no existe"); //Valida y devuelve respuesta
+  }
+  return pago;
+}
+
+//------------Crear pago---------------
+export async function createPago(data: Prisma.pagoCreateInput) {
+  return await prisma.pago.create({ data });
+}
+
+// ---------- UPDATE ----------
+export async function updatePago(id: number, data: Prisma.pagoUpdateInput) {
+  // Directo con update, sin consultar antes.
+  // Si el id no existe, Prisma lanza el error P2025.
+  try {
+    return await prisma.pago.update({ where: { id }, data });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new AppError(404, "El pago no existe");
+    }
+    throw error;
+  }
+}
+
+// ---------- DELETE ----------
+export async function deletePago(id: number) {
+  // Si el id no existe, Prisma lanza P2025
+  try {
+    return await prisma.pago.delete({ where: { id } });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new AppError(404, "El pago no existe");
+    }
+    throw error;
+  }
+}

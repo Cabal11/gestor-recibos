@@ -5,8 +5,7 @@ export const contratoIdSchema = z.object({
 });
 
 export const contratoSchema = z.object({
-  tipo: z
-    .string({ error: "El tipo debe ser una cadena de caracteres" })
+  tipo: z.coerce.string({ error: "El tipo debe ser una cadena de caracteres" })
     .min(1, { error: "Ingresa un tipo de contrato, servicio o pago" }),
-  numero: z.string().min(1, { error: "Ingrese un numero de contrato" }),
+  numero: z.coerce.string().min(1, { error: "Ingrese un numero de contrato" }),
 });
