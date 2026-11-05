@@ -7,6 +7,8 @@ const router = express.Router();
 
 //GET
 router.get("/pagos", pagoController.getPagos);
+//GET ID
+router.get("/pagos/:id", pagoController.getPago);
 //POST
 router.post("/pagos", validate(pagosSchema, "body"), pagoController.crearPago);
 //PUT

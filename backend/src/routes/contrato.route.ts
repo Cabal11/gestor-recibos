@@ -9,6 +9,8 @@ const router = express.Router();
 
 //GET
 router.get("/contratos", contratoController.obtenerContratos);
+//GET ID
+router.get("/contratos/:id", contratoController.obtenerContrato)
 //POST
 router.post(
   "/contratos",

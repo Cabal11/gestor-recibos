@@ -12,12 +12,19 @@ export async function getAllPago() {
 
 // ---------- Obtener un pago ----------
 export async function getPagoById(id: number) {
-  const pago = await prisma.pago.findUnique({ where: { id } }); // devuelve null si no existe
 
-  if (!pago) {
-    throw new AppError(404, "El pago no existe"); //Valida y devuelve respuesta
-  }
-  return pago;
+ try {
+   return await prisma.pago.findUnique({where: {id}}) //Devuelve null si no existe
+ } catch (error) {
+   if (
+     error instanceof Prisma.PrismaClientKnownRequestError &&
+     error.code === "P2025"
+   ) {
+     throw new AppError(404, "El pago no existe");
+   }
+   throw error;
+ }
+
 }
 
 //------------Crear pago---------------

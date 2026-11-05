@@ -26,9 +26,9 @@ model contrato {
 
 model pago {
   id Int @id @default(autoincrement())
-  tipo String
+  tipo String 
   fecha String
-  monto Decimal
+  monto Decimal @db.Decimal(10,2)
   estado String
 
 }

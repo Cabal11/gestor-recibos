@@ -12,12 +12,17 @@ export async function getAllContratos() {
 
 //-----------Obtener contrato por ID------------------
 export async function getContratoById(id: number) {
-  const contrato = await prisma.contrato.findUnique({ where: { id } });
-
-  if (!contrato) {
-    throw new AppError(404, "El contrato no existe");
+  try {
+    return await prisma.contrato.findUnique({ where: { id } }); //Devuelve null si no existe
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new AppError(404, "El contrato no existe");
+    }
+    throw error;
   }
-  return contrato;
 }
 
 //------------------Crear contrato---------------------
