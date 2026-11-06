@@ -26,14 +26,24 @@ export async function getContratoById(id: number) {
 }
 
 //------------------Crear contrato---------------------
-export async function createContrato(data: Prisma.contratoCreateInput) {
-  return await prisma.contrato.create({ data });
+export async function createContrato(data: Prisma.ContratoCreateInput) {
+  try {
+    return await prisma.contrato.create({ data });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      "P2002" === error.code
+    ) {
+      throw new AppError(409, "Conflicto, contracto existente");
+    }
+    throw error;
+  }
 }
 
 //-------------------Editar contrato--------------------
 export async function updateContrato(
   id: number,
-  data: Prisma.contratoUpdateInput,
+  data: Prisma.ContratoUpdateInput,
 ) {
   try {
     return await prisma.contrato.update({ where: { id }, data });

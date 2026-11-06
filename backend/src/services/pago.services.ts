@@ -12,28 +12,36 @@ export async function getAllPago() {
 
 // ---------- Obtener un pago ----------
 export async function getPagoById(id: number) {
-
- try {
-   return await prisma.pago.findUnique({where: {id}}) //Devuelve null si no existe
- } catch (error) {
-   if (
-     error instanceof Prisma.PrismaClientKnownRequestError &&
-     error.code === "P2025"
-   ) {
-     throw new AppError(404, "El pago no existe");
-   }
-   throw error;
- }
-
+  try {
+    return await prisma.pago.findUnique({ where: { id } }); //Devuelve null si no existe
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new AppError(404, "El pago no existe");
+    }
+    throw error;
+  }
 }
 
 //------------Crear pago---------------
-export async function createPago(data: Prisma.pagoCreateInput) {
-  return await prisma.pago.create({ data });
+export async function createPago(data: Prisma.PagoCreateInput) {
+  try {
+    return await prisma.pago.create({ data });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      "P2002" === error.code
+    ) {
+      throw new AppError(409, "Conflicto, pago existente");
+    }
+    throw error;
+  }
 }
 
 // ---------- UPDATE ----------
-export async function updatePago(id: number, data: Prisma.pagoUpdateInput) {
+export async function updatePago(id: number, data: Prisma.PagoUpdateInput) {
   // Directo con update, sin consultar antes.
   // Si el id no existe, Prisma lanza el error P2025.
   try {

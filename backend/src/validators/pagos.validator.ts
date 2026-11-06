@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EstadoPago } from "../../generated/prisma/enums.ts";
 
 export const pagosIdSchema = z.object({
   id: z.coerce.number({ error: "El ID debe ser number" }).int().positive(),
@@ -16,7 +17,7 @@ export const pagosSchema = z.object({
     .string()
     .toLowerCase()
     .pipe(
-      z.enum(["pagado", "pendiente", "vencido"], {
+      z.enum(EstadoPago, {
         error: "Debe seleccionar un estado: pagado, vencido o pendiente",
       }),
     ),

@@ -17,7 +17,8 @@
     "start": "node dist/server.js",
     "swagger": "tsx swagger.ts",
     "build": "tsc",
-    "test": "vitest"
+    "test": "vitest run --config ./test/vitest.config.ts",
+    "test:watch": "vitest --config ./test/vitest.config.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

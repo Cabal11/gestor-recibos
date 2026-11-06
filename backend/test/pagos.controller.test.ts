@@ -10,12 +10,15 @@ const data = {
   monto: 18500,
   estado: "Pagado",
 };
+
+
 const dataError = {
   tipo: "Pago de electricidad",
   fecha: "2026-10-01",
   monto: "18500",
   estado: "Pagado",
 };
+
 
 describe("Route pagos", () => {
   describe("GET pagos /api/pagos", async () => {
