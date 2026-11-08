@@ -65,7 +65,7 @@ export default function ContratosForm({ onNuevoContrato, idContrato }: Props) {
       <section className="bg-gray-100 max-sm:w-sm lg:w-lg mx-auto mt-5 rounded-xl p-4">
         <div>
           <h2 className="text-xl font-bold mb-4 text-center">
-            Agregar contratos, planes, NISE, otros..
+            Registrar contratos, planes, servicios, otros..
           </h2>
           <form
             onSubmit={(e) => {
@@ -82,13 +82,13 @@ export default function ContratosForm({ onNuevoContrato, idContrato }: Props) {
                 className="block text-gray-700 text-sm font-bold mb-2"
                 htmlFor="tipo"
               >
-                Tipo de contrato
+                Ingrese la categoría
               </label>
               <Input
                 className="shadow appearance-none border rounded max-w-80 min-w-60 py-2 px-6 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                 id="tipo"
                 type="text"
-                placeholder="Agua, luz, etc."
+                placeholder="Ej. NISE, celular, AYA, etc."
                 value={formData.tipo}
                 onChange={(e) => handleChange("tipo", e.currentTarget.value)}
               />
@@ -99,7 +99,7 @@ export default function ContratosForm({ onNuevoContrato, idContrato }: Props) {
                 className="block text-gray-700 text-sm font-bold mb-2"
                 htmlFor="numero"
               >
-                Numero contrato
+                Número de la categoría
               </label>
               <Input
                 className="shadow appearance-none border rounded max-w-80 min-w-60 py-2 px-6 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"

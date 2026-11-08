@@ -86,7 +86,7 @@ function ContratosPage() {
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
-                <BreadcrumbPage>Contratos</BreadcrumbPage>
+                <BreadcrumbPage>Contratos & Servicios</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -101,7 +101,7 @@ function ContratosPage() {
 
       <section className="bg-gray-100 sm:w-sm lg:w-lg mx-auto rounded-xl p-4 mt-10">
         <label className="block text-gray-700 text-sm font-bold mb-2">
-          Contratos registrados
+          Categorías registradas
         </label>
 
         {/* Modal componente para editar */}

@@ -20,11 +20,11 @@ export const columnsContrato = (
 ): ColumnDef<Contratos>[] => [
   {
     accessorKey: "tipo",
-    header: "Tipo de contrato",
+    header: "Tipo de categoría",
   },
   {
     accessorKey: "numero",
-    header: "Número de contrato",
+    header: "Número de categoría",
   },
   {
     id: "actions",
@@ -47,7 +47,7 @@ export const columnsContrato = (
                 navigator.clipboard.writeText(contrato.numero ?? "")
               }
             >
-              Copiar número de contrato
+              Copiar número de categoría
             </DropdownMenuItem>
             <DropdownMenuSeparator />
 
