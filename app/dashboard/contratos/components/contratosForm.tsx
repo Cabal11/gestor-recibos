@@ -1,15 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Contratos } from "@/types/contrato";
 
-import { columnsContrato } from "../components/columns";
-import { DataTable } from "../../components/data-table";
+
 import { ContratoForm, contratoSchema } from "@/shared/contrato.schema";
 import ErrorMessage from "../../components/error-message";
 import { CreateContrato } from "@/app/services/contratos/contratos";
-import { EditModal } from "../components/modal";
 
 import React from "react";
 
@@ -52,8 +50,9 @@ export default function ContratosForm({ onNuevoContrato, idContrato }: Props) {
 
         return;
       }
+      //Enviar al server
       CreateContrato(contrato);
-      onNuevoContrato(contrato);
+      //onNuevoContrato(contrato);
       setFormData(emptyContrato());
     } catch (error) {
       alert(`No se pudo guardar el pago: ${error}`);

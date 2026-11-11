@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +21,10 @@ import {
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 
-import { DeleteContrato } from "@/app/services/contratos/contratos";
+import {
+  DeleteContrato,
+  GetContratos,
+} from "@/app/services/contratos/contratos";
 import { Contratos } from "@/types/contrato";
 
 function ContratosPage() {
@@ -38,7 +41,21 @@ function ContratosPage() {
     null,
   );
 
+  useEffect(() => {
+    //Trae los datos del servidor y los guarda en el estado
+    const cargarContratos = async () => {
+      try {
+        const data = await GetContratos();
+        setContratos(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    cargarContratos();
+  }, []);
+
   function handleSave(contrato: Contratos) {
+    //Gurdar el contrato
     setContratos([...contratos, contrato]);
     setNewContrato(emptyContrato());
     setSelectedContrato(null);
@@ -50,20 +67,23 @@ function ContratosPage() {
         item.id == updatedContrato.id ? updatedContrato : item,
       ),
     );
-    console.log(contratos);
+
+    //Editar el contrato
     setNewContrato(emptyContrato());
     setSelectedContrato(null);
     setModalOpen(false);
   }
 
   function handleEdit(contrato: Contratos) {
+    //Buscar el contrato a editar
     setSelectedContrato(contrato);
     setModalOpen(true);
   }
 
   function handleDelete(id: number) {
+    //Eliminar contrato
     DeleteContrato(id);
-    setContratos((contratos) => contratos.filter((item) => item.id != id))
+    setContratos((contratos) => contratos.filter((item) => item.id != id));
 
     throw new Error("Function not implemented.");
   }
@@ -111,7 +131,7 @@ function ContratosPage() {
             open={modalOpen}
             onOpenChange={setModalOpen}
             contrato={selectedContrato}
-            onSave={handleSaveEdit}
+            //onSave={handleSaveEdit}
           />
         )}
 

@@ -14,9 +14,10 @@ const dataError = {
 describe("Route Contratos", () => {
   describe("GET /api/contratos", () => {
     test("should returns 200 status code and a body", async () => {
+      const createContrato = await request(app).post("/api/contratos").send(data);
       const response = await request(app).get("/api/contratos");
       expect(response.statusCode).toBe(200);
-      expect(response.body.message).toBe("Lista de contratos");
+      expect(response.body).toEqual(createContrato);
     });
   });
 

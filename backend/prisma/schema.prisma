@@ -33,9 +33,9 @@ model Pago {
   tipo String 
   fecha String
   monto Decimal @db.Decimal(10,2)
-  estado String @default("Pendiente")
-  createAt DateTime @default(now())
-  updateAt DateTime @updatedAt
+  estado String @default("pendiente")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([tipo, fecha, monto])
 
