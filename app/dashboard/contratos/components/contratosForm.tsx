@@ -4,26 +4,24 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Contratos } from "@/types/contrato";
 
-
 import { ContratoForm, contratoSchema } from "@/shared/contrato.schema";
 import ErrorMessage from "../../components/error-message";
 import { CreateContrato } from "@/app/services/contratos/contratos";
 
-import React from "react";
-
 interface Props {
   onNuevoContrato: (contrato: Contratos) => void;
-  idContrato: number;
 }
-
-export default function ContratosForm({ onNuevoContrato, idContrato }: Props) {
+//----------Form para guardar contrato-----------
+export default function ContratosForm({ onNuevoContrato }: Props) {
   const emptyContrato = (): Contratos => ({
     id: 0,
     tipo: "",
     numero: "",
   });
+  //Inicializar contrato
   const [formData, setFormData] = useState<Contratos>(emptyContrato);
 
+  //Inicializar errores
   const [errors, setErrors] = useState<
     Partial<Record<keyof ContratoForm, string>>
   >({});
@@ -52,7 +50,9 @@ export default function ContratosForm({ onNuevoContrato, idContrato }: Props) {
       }
       //Enviar al server
       CreateContrato(contrato);
-      //onNuevoContrato(contrato);
+      //Actualizar el frontend si fue success
+      onNuevoContrato(contrato);
+      //Valores vacios para un nuevo dato
       setFormData(emptyContrato());
     } catch (error) {
       alert(`No se pudo guardar el pago: ${error}`);
@@ -69,9 +69,6 @@ export default function ContratosForm({ onNuevoContrato, idContrato }: Props) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-
-              console.log("id", idContrato);
-              handleChange("id", idContrato);
               handleSave(formData);
             }}
             className="flex flex-col gap-1 items-center"

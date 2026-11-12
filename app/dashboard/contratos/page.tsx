@@ -34,9 +34,12 @@ function ContratosPage() {
     numero: "",
   });
 
+  //Inicializar contrato
   const [newContrato, setNewContrato] = useState<Contratos>(emptyContrato());
   const [modalOpen, setModalOpen] = useState(false);
+  //Lista de contratos
   const [contratos, setContratos] = useState<Contratos[]>([]);
+  //Contrato seleccionado
   const [selectedContrato, setSelectedContrato] = useState<Contratos | null>(
     null,
   );
@@ -54,21 +57,24 @@ function ContratosPage() {
     cargarContratos();
   }, []);
 
+  //Gurdar el contrato
   function handleSave(contrato: Contratos) {
-    //Gurdar el contrato
     setContratos([...contratos, contrato]);
+    //Valores vacios de nuevo
     setNewContrato(emptyContrato());
     setSelectedContrato(null);
   }
 
   function handleSaveEdit(updatedContrato: Contratos) {
+    //Editar el contrato y guardar
+
     setContratos((datos) =>
       datos.map((item) =>
         item.id == updatedContrato.id ? updatedContrato : item,
       ),
     );
 
-    //Editar el contrato
+    //Valores vacios y cerrar modal
     setNewContrato(emptyContrato());
     setSelectedContrato(null);
     setModalOpen(false);
@@ -116,7 +122,7 @@ function ContratosPage() {
       {/* Formulario para agregar nuevos contratos */}
       <ContratosForm
         onNuevoContrato={handleSave}
-        idContrato={contratos.length + 1}
+        //idContrato={contratos.length + 1}
       />
 
       <section className="bg-gray-100 sm:w-sm lg:w-lg mx-auto rounded-xl p-4 mt-10">
@@ -131,7 +137,7 @@ function ContratosPage() {
             open={modalOpen}
             onOpenChange={setModalOpen}
             contrato={selectedContrato}
-            //onSave={handleSaveEdit}
+            onSave={handleSaveEdit}
           />
         )}
 

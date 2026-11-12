@@ -26,14 +26,14 @@ interface EditContrato {
   contrato: Contratos;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  //onSave: (updatedContrato: Contratos) => void;
+  onSave: (updatedContrato: Contratos) => void;
 }
 
 export function EditModal({
   contrato,
   open,
   onOpenChange,
-  //onSave,
+  onSave,
 }: EditContrato) {
   const [formData, setFormData] = useState<Contratos>({
     id: contrato.id,
@@ -67,17 +67,17 @@ export function EditModal({
     onOpenChange(nextOpen);
   }
 
-  const handleSave = (
+  const handleSave = async (
     contrato: Contratos,
     //onSave: (updatedContrato: Contratos) => void,
   ) => {
-    const updatedContrato: Contratos = {
+    const data: Contratos = {
       id: contrato.id,
       tipo: formData.tipo,
       numero: formData.numero,
     };
 
-    const result = contratoSchema.safeParse(updatedContrato);
+    const result = contratoSchema.safeParse(data);
 
     if (!result.success) {
       const fieldErrors = result.error.flatten().fieldErrors;
@@ -89,9 +89,9 @@ export function EditModal({
       return;
     }
     //Enviar al server
-    EditContrato(updatedContrato);
-
-    //onSave(updatedContrato);
+    const updatedContrato = await EditContrato(data);
+    //Actualizar en el frontend si fue success
+    onSave(updatedContrato);
   };
 
   return (
@@ -100,8 +100,8 @@ export function EditModal({
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            //handleSave(contrato, onSave);
-            handleSave(contrato)
+
+            handleSave(contrato);
           }}
         >
           <DialogHeader>
