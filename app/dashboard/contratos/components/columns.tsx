@@ -1,6 +1,6 @@
 import { Pencil } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Contratos } from "@/types/contrato";
+import { ContratoUpdate } from "@/shared/contrato.schema";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,10 +14,10 @@ import {
 
 
 
-export const columnsContrato = (
-  onEdit: (contrato: Contratos) => void,
+export const  columnsContrato = (
+  onEdit: (contrato: ContratoUpdate) => void,
   onDelete: (id: number) => void,
-): ColumnDef<Contratos>[] => [
+): ColumnDef<ContratoUpdate>[] => [
   {
     accessorKey: "tipo",
     header: "Tipo de categoría",

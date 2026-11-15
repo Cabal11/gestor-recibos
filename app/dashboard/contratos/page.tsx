@@ -1,7 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 import ContratosForm from "./components/contratosForm";
 
@@ -22,76 +20,45 @@ import {
 import Link from "next/link";
 
 import {
-  DeleteContrato,
-  GetContratos,
-} from "@/app/services/contratos/contratos";
-import { Contratos } from "@/types/contrato";
+  deleteContrato,
+  getContratos,
+} from "@/app/services/contratos/contratoService";
+import { ContratoUpdate } from "@/shared/contrato.schema";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 function ContratosPage() {
-  const emptyContrato = (): Contratos => ({
-    id: 0,
-    tipo: "",
-    numero: "",
+  const queryClient = useQueryClient();
+
+  //Inicializar queries para eliminar datos
+  const deleteMutation = useMutation({
+    mutationFn: deleteContrato,
+    onSuccess: () => {
+      //Invalidar los datos y que actualice
+      return queryClient.invalidateQueries({ queryKey: ["contratos"] });
+    },
   });
 
-  //Inicializar contrato
-  const [newContrato, setNewContrato] = useState<Contratos>(emptyContrato());
+  //Inicializar queries para obtener datos
+  const { isPending, data, isError, error } = useQuery({
+    queryKey: ["contratos"],
+    queryFn: getContratos,
+  });
+
   const [modalOpen, setModalOpen] = useState(false);
-  //Lista de contratos
-  const [contratos, setContratos] = useState<Contratos[]>([]);
-  //Contrato seleccionado
-  const [selectedContrato, setSelectedContrato] = useState<Contratos | null>(
-    null,
-  );
 
-  useEffect(() => {
-    //Trae los datos del servidor y los guarda en el estado
-    const cargarContratos = async () => {
-      try {
-        const data = await GetContratos();
-        setContratos(data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    cargarContratos();
-  }, []);
+  const [selectedContrato, setSelectedContrato] =
+    useState<ContratoUpdate | null>(null);
 
-  //Gurdar el contrato
-  function handleSave(contrato: Contratos) {
-    setContratos([...contratos, contrato]);
-    //Valores vacios de nuevo
-    setNewContrato(emptyContrato());
-    setSelectedContrato(null);
-  }
-
-  function handleSaveEdit(updatedContrato: Contratos) {
-    //Editar el contrato y guardar
-
-    setContratos((datos) =>
-      datos.map((item) =>
-        item.id == updatedContrato.id ? updatedContrato : item,
-      ),
-    );
-
-    //Valores vacios y cerrar modal
-    setNewContrato(emptyContrato());
-    setSelectedContrato(null);
-    setModalOpen(false);
-  }
-
-  function handleEdit(contrato: Contratos) {
+  function handleEdit(contrato: ContratoUpdate) {
     //Buscar el contrato a editar
     setSelectedContrato(contrato);
     setModalOpen(true);
   }
 
-  function handleDelete(id: number) {
-    //Eliminar contrato
-    DeleteContrato(id);
-    setContratos((contratos) => contratos.filter((item) => item.id != id));
-
-    throw new Error("Function not implemented.");
+  async function handleDelete(id: number) {
+    //Enviar al server id para eliminar
+    console.log("Borrando: ", id);
+    await deleteMutation.mutateAsync(id);
   }
 
   return (
@@ -119,11 +86,7 @@ function ContratosPage() {
         </div>
       </header>
 
-      {/* Formulario para agregar nuevos contratos */}
-      <ContratosForm
-        onNuevoContrato={handleSave}
-        //idContrato={contratos.length + 1}
-      />
+      <ContratosForm />
 
       <section className="bg-gray-100 sm:w-sm lg:w-lg mx-auto rounded-xl p-4 mt-10">
         <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -137,17 +100,20 @@ function ContratosPage() {
             open={modalOpen}
             onOpenChange={setModalOpen}
             contrato={selectedContrato}
-            onSave={handleSaveEdit}
           />
         )}
 
         {/* Tabla de contratos */}
         <div className="container mx-auto py-6">
-          <DataTable
-            data={contratos}
-            columns={columnsContrato(handleEdit, handleDelete)}
-            mostrarEdit={true}
-          />
+          {isPending ? (
+            "Cargando...."
+          ) : (
+            <DataTable
+              data={data ?? []}
+              columns={columnsContrato(handleEdit, handleDelete)}
+              mostrarEdit={true}
+            />
+          )}
         </div>
       </section>
     </>

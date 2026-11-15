@@ -2,9 +2,16 @@ import { prisma } from "../lib/prisma.ts";
 import { Prisma } from "../../generated/prisma/client.ts";
 import { AppError } from "../utils/AppError.ts";
 
+const contratoSelect = {
+  id: true,
+  tipo: true, 
+  numero:true,
+}
+
 //----------------Obtener todos los contratos--------------
 export async function getAllContratos() {
   return prisma.contrato.findMany({
+    select: contratoSelect,
     take: 50,
     orderBy: { id: "desc" },
   });
@@ -13,7 +20,7 @@ export async function getAllContratos() {
 //-----------Obtener contrato por ID------------------
 export async function getContratoById(id: number) {
   try {
-    return await prisma.contrato.findUnique({ where: { id } }); //Devuelve null si no existe
+    return await prisma.contrato.findUnique({ where: { id }, select: contratoSelect }); //Devuelve null si no existe
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -26,9 +33,12 @@ export async function getContratoById(id: number) {
 }
 
 //------------------Crear contrato---------------------
-export async function createContrato(data: Prisma.ContratoCreateInput) {
+export async function createContrato(dataContrato: Prisma.ContratoCreateInput) {
   try {
-    return await prisma.contrato.create({ data });
+    return await prisma.contrato.create({
+      data: dataContrato,
+      select: contratoSelect,
+    });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -46,7 +56,7 @@ export async function updateContrato(
   data: Prisma.ContratoUpdateInput,
 ) {
   try {
-    return await prisma.contrato.update({ where: { id }, data });
+    return await prisma.contrato.update({ where: { id }, data, select: contratoSelect });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -61,7 +71,7 @@ export async function updateContrato(
 //---------------Eliminar contrato-----------------
 export async function deleteContrato(id: number) {
   try {
-    return await prisma.contrato.delete({ where: { id } });
+    return await prisma.contrato.delete({ where: { id }});
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

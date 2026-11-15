@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
+import { columnsContrato } from "./columns";
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
@@ -29,11 +29,12 @@ interface DataTableProps<TData, TValue> {
 }
 
 //Recibe parametros de tipo generico TData y TValue, que representan el tipo de datos y el tipo de valor de las columnas de la tabla. Esto permite que la tabla sea reutilizable para diferentes tipos de datos y valores.
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends { id: number }, TValue>({
   data,
   columns,
   mostrarEdit,
 }: DataTableProps<TData, TValue>) {
+  
   //Hacer visible el boton editar si mostrarEdit es true
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     actions: mostrarEdit,

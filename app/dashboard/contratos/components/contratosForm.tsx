@@ -2,61 +2,49 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Contratos } from "@/types/contrato";
 
-import { ContratoForm, contratoSchema } from "@/shared/contrato.schema";
+import {
+  ContratoInputForm,
+  contratoInputSchema,
+} from "@/shared/contrato.schema";
 import ErrorMessage from "../../components/error-message";
-import { CreateContrato } from "@/app/services/contratos/contratos";
+import { createContrato } from "@/app/services/contratos/contratoService";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
-interface Props {
-  onNuevoContrato: (contrato: Contratos) => void;
-}
 //----------Form para guardar contrato-----------
-export default function ContratosForm({ onNuevoContrato }: Props) {
-  const emptyContrato = (): Contratos => ({
-    id: 0,
+export default function ContratosForm() {
+  const emptyContrato = (): ContratoInputForm => ({
     tipo: "",
     numero: "",
   });
-  //Inicializar contrato
-  const [formData, setFormData] = useState<Contratos>(emptyContrato);
+  //Inicializar contrato, loading y errores
+  const [formData, setFormData] = useState<ContratoInputForm>(emptyContrato);
 
-  //Inicializar errores
+  //Definir errores
   const [errors, setErrors] = useState<
-    Partial<Record<keyof ContratoForm, string>>
+    Partial<Record<keyof ContratoInputForm, string>>
   >({});
 
-  const handleChange = <K extends keyof Contratos>(
+  //Definir useQueryClient para enviar e invalidar los datos en caso de success
+  const query = useQueryClient();
+
+  const mutation = useMutation({
+    //Envia los datos al server
+    mutationFn: createContrato,
+    //Invalida y refresca los datos si fue success
+    onSuccess: () => {
+      setFormData(emptyContrato)
+      return query.invalidateQueries({ queryKey: ["contratos"] });
+    },
+  });
+
+  const handleChange = <K extends keyof ContratoInputForm>(
     field: K,
-    value: Contratos[K],
+    value: ContratoInputForm[K],
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
 
     setErrors((prev) => ({ ...prev, [field]: undefined }));
-  };
-
-  const handleSave = async (contrato: Contratos) => {
-    try {
-      const result = contratoSchema.safeParse(contrato);
-      if (!result.success) {
-        const fieldErrors = result.error.flatten().fieldErrors;
-        setErrors({
-          id: fieldErrors.id?.[0],
-          tipo: fieldErrors.tipo?.[0],
-          numero: fieldErrors.numero?.[0],
-        });
-
-        return;
-      }
-      //Enviar al server
-      CreateContrato(contrato);
-      //Actualizar el frontend si fue success
-      onNuevoContrato(contrato);
-      //Valores vacios para un nuevo dato
-      setFormData(emptyContrato());
-    } catch (error) {
-      alert(`No se pudo guardar el pago: ${error}`);
-    }
   };
 
   return (
@@ -67,9 +55,21 @@ export default function ContratosForm({ onNuevoContrato }: Props) {
             Registrar contratos, planes, servicios, otros..
           </h2>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              handleSave(formData);
+              //Validar el objeto
+              const result = contratoInputSchema.safeParse(formData);
+              if (!result.success) {
+                const fieldErrors = result.error.flatten().fieldErrors;
+                setErrors({
+                  tipo: fieldErrors.tipo?.[0],
+                  numero: fieldErrors.numero?.[0],
+                });
+
+                return;
+              }
+              //Enviar si todo esta bien
+               await mutation.mutateAsync(result.data);
             }}
             className="flex flex-col gap-1 items-center"
           >
@@ -109,10 +109,11 @@ export default function ContratosForm({ onNuevoContrato }: Props) {
               <ErrorMessage message={errors.numero} />
             </div>
             <Button
+              disabled={mutation.isPending}
               type="submit"
-              className="bg-green-500 text-white hover:bg-green-600 mt-6"
+              className="bg-green-500  text-white hover:bg-green-600 mt-6 "
             >
-              Guardar
+              {mutation.isPending ? "Guardando...." : "Guardar"}
             </Button>
           </form>
         </div>

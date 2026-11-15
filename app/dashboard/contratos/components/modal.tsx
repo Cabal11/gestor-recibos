@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
 import {
@@ -17,32 +17,38 @@ import { Input } from "@/components/ui/input";
 
 import ErrorMessage from "../../components/error-message";
 import { Contratos } from "@/types/contrato";
-import { ContratoForm, contratoSchema } from "@/shared/contrato.schema";
+import {
+  ContratoInputForm,
+  ContratoUpdate,
+  contratoUpdateSchema,
+} from "@/shared/contrato.schema";
 
-import { EditContrato } from "@/app/services/contratos/contratos";
-import ContratosForm from "./contratosForm";
+import { editContrato } from "@/app/services/contratos/contratoService";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface EditContrato {
-  contrato: Contratos;
+  contrato: ContratoUpdate;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (updatedContrato: Contratos) => void;
 }
 
-export function EditModal({
-  contrato,
-  open,
-  onOpenChange,
-  onSave,
-}: EditContrato) {
-  const [formData, setFormData] = useState<Contratos>({
-    id: contrato.id,
+export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
+  //Mutation para actualizar y queryclient
+  const queryClient = useQueryClient();
+  const updateMutation = useMutation({
+    mutationFn: editContrato,
+    onSuccess: () => {
+      handleOpenChange(false);
+      return queryClient.invalidateQueries({ queryKey: ["contratos"] });
+    },
+  });
+
+  const [formData, setFormData] = useState<ContratoInputForm>({
     tipo: contrato.tipo,
     numero: contrato.numero,
   });
-
   const [error, setError] = useState<
-    Partial<Record<keyof ContratoForm, string>>
+    Partial<Record<keyof ContratoInputForm, string>>
   >({});
 
   const handleChange = <K extends keyof Contratos>(
@@ -56,42 +62,32 @@ export function EditModal({
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
-      setFormData({
-        id: 0,
-        tipo: "",
-        numero: "",
-      });
+      //Limpiar errores
       setError({});
     }
-
+    //Cerrar modal si es falso
     onOpenChange(nextOpen);
   }
 
-  const handleSave = async (
-    contrato: Contratos,
-    //onSave: (updatedContrato: Contratos) => void,
-  ) => {
-    const data: Contratos = {
+  const handleSave = async () => {
+    const data: ContratoUpdate = {
       id: contrato.id,
       tipo: formData.tipo,
       numero: formData.numero,
     };
 
-    const result = contratoSchema.safeParse(data);
+    const result = contratoUpdateSchema.safeParse(data);
 
     if (!result.success) {
       const fieldErrors = result.error.flatten().fieldErrors;
       setError({
-        id: fieldErrors.id?.[0],
         tipo: fieldErrors.tipo?.[0],
         numero: fieldErrors.numero?.[0],
       });
       return;
     }
     //Enviar al server
-    const updatedContrato = await EditContrato(data);
-    //Actualizar en el frontend si fue success
-    onSave(updatedContrato);
+    await updateMutation.mutateAsync(result.data);
   };
 
   return (
@@ -100,19 +96,18 @@ export function EditModal({
         <form
           onSubmit={(event) => {
             event.preventDefault();
-
-            handleSave(contrato);
+            handleSave();
           }}
         >
           <DialogHeader>
-            <DialogTitle>Editar contrato</DialogTitle>
+            <DialogTitle>Actualizar datos</DialogTitle>
             <DialogDescription>
-              Realiza los cambios necesarios en el contrato y haz clic en
+              Realiza los cambios necesarios en el formulario y haz clic en
               guardar cuando hayas terminado.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
-            {/* Tipo de contrato */}
+            {/* Tipo de servicio o contrato */}
             <Field>
               <Label htmlFor="tipo-1">Tipo</Label>
               <Input
@@ -126,7 +121,7 @@ export function EditModal({
               <ErrorMessage message={error.tipo} />
             </Field>
 
-            {/* Numero del contrato */}
+            {/* Numero del servicio o contrato */}
             <Field>
               <Label htmlFor="numero-1">Numero</Label>
               <Input
