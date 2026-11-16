@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
+import { Save, Loader2 } from "lucide-react";
 
 import {
   ContratoInputForm,
@@ -10,6 +12,7 @@ import {
 import ErrorMessage from "../../components/error-message";
 import { createContrato } from "@/app/services/contratos/contratoService";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 //----------Form para guardar contrato-----------
 export default function ContratosForm() {
@@ -33,7 +36,7 @@ export default function ContratosForm() {
     mutationFn: createContrato,
     //Invalida y refresca los datos si fue success
     onSuccess: () => {
-      setFormData(emptyContrato)
+      setFormData(emptyContrato);
       return query.invalidateQueries({ queryKey: ["contratos"] });
     },
   });
@@ -69,7 +72,18 @@ export default function ContratosForm() {
                 return;
               }
               //Enviar si todo esta bien
-               await mutation.mutateAsync(result.data);
+              try {
+                await mutation.mutateAsync(result.data);
+                toast.success("Contrato guardado correctamente", {
+                  description: "La información se ha registrado correctamente.",
+                });
+              } catch (error) {
+                console.error(error)
+                 toast.error("No se pudo guardar la información", {
+                   description:
+                     "Ocurrió un error al intentar guardar la información.",
+                 });
+              }
             }}
             className="flex flex-col gap-1 items-center"
           >
@@ -108,12 +122,27 @@ export default function ContratosForm() {
               />
               <ErrorMessage message={errors.numero} />
             </div>
+
             <Button
               disabled={mutation.isPending}
               type="submit"
-              className="bg-green-500  text-white hover:bg-green-600 mt-6 "
+              className="mt-6 bg-green-600 text-white shadow-sm
+    transition-all duration-200
+    hover:bg-green-700 hover:shadow-md
+    active:scale-[0.98]
+    disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {mutation.isPending ? "Guardando...." : "Guardar"}
+              {mutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Guardando...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-4 w-4" />
+                  Guardar
+                </>
+              )}
             </Button>
           </form>
         </div>
