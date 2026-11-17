@@ -2,9 +2,18 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
 import { AppError } from "../utils/AppError.ts";
 
+const pagosSelect = {
+  id: true,
+  tipo: true,
+  fecha: true,
+  monto: true,
+  estado: true,
+};
+
 //------------Obtener todos los pagos-----------
 export async function getAllPago() {
   return prisma.pago.findMany({
+    select: pagosSelect,
     take: 50,
     orderBy: { id: "desc" },
   });
@@ -13,7 +22,7 @@ export async function getAllPago() {
 // ---------- Obtener un pago ----------
 export async function getPagoById(id: number) {
   try {
-    return await prisma.pago.findUnique({ where: { id } }); //Devuelve null si no existe
+    return await prisma.pago.findUnique({ where: { id }, select: pagosSelect }); //Devuelve null si no existe
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -26,9 +35,9 @@ export async function getPagoById(id: number) {
 }
 
 //------------Crear pago---------------
-export async function createPago(data: Prisma.PagoCreateInput) {
+export async function createPago(dataPago: Prisma.PagoCreateInput) {
   try {
-    return await prisma.pago.create({ data });
+    return await prisma.pago.create({ data: dataPago, select: pagosSelect });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -41,11 +50,11 @@ export async function createPago(data: Prisma.PagoCreateInput) {
 }
 
 // ---------- UPDATE ----------
-export async function updatePago(id: number, data: Prisma.PagoUpdateInput) {
+export async function updatePago(id: number, dataPago: Prisma.PagoUpdateInput) {
   // Directo con update, sin consultar antes.
   // Si el id no existe, Prisma lanza el error P2025.
   try {
-    return await prisma.pago.update({ where: { id }, data });
+    return await prisma.pago.update({ where: { id }, data: dataPago, select: pagosSelect });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
