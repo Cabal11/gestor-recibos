@@ -31,8 +31,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <Providers>
-          {children}
           <Toaster position="top-right" richColors closeButton />
+
+          {children}
         </Providers>
       </body>
     </html>

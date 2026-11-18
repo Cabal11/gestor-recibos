@@ -10,24 +10,35 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import { Save, Loader2 } from "lucide-react";
+
 import { NumericFormat } from "react-number-format";
 import { Button } from "@/components/ui/button";
 import ErrorMessage from "../../components/error-message";
 import { Input } from "@/components/ui/input";
 
-import { Payment } from "@/types/payment";
-import { PaymentForm } from "@/shared/pago.schema";
+import { PaymentInputForm, pagoInputSchema } from "@/shared/pago.schema";
 
-import { PagosPost } from "@/app/services/registrar/pagos";
-import { pagoSchema } from "@/shared/pago.schema";
+import { createPago } from "@/app/services/registrar/pagos";
+import { toast } from "sonner";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCreatePagos } from "@/hooks/pagos/usePago";
+import { toastPromise } from "@/lib/notifications/toast";
 
+// interface Props {
+//   onNuevoRegistro: (recibo: Payment) => void;
+//   id: number;
+// }
 
-interface Props {
-  onNuevoRegistro: (recibo: Payment) => void;
-  id: number;
-}
-
-function RegistrarForm({ onNuevoRegistro, id }: Props) {
+function RegistrarForm() {
   const today = new Date();
   const fechaActual = [
     today.getFullYear(),
@@ -35,31 +46,29 @@ function RegistrarForm({ onNuevoRegistro, id }: Props) {
     String(today.getDate()).padStart(2, "0"),
   ].join("-");
 
- 
+  const createMutation = useCreatePagos();
 
-  const empty = (): Payment => ({
-    id: 0,
+  const empty = (): PaymentInputForm => ({
     tipo: "",
     fecha: fechaActual,
-    monto: 0,
+    monto: NaN,
     estado: "pagado",
   });
 
   const estados = ["pagado", "pendiente", "vencido"];
 
-  const [newRecibo, setNewRecibo] = useState<Payment>(empty());
-  const [errors, setErrors] = useState<Partial<Record<keyof PaymentForm, string>>>(
-    {},
-  );
+  const [newRecibo, setNewRecibo] = useState<PaymentInputForm>(empty());
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof PaymentInputForm, string>>
+  >({});
 
-  const handleSave = async (recibo: Payment) => {
+  const handleSave = async (recibo: PaymentInputForm) => {
     try {
-      const result = pagoSchema.safeParse(recibo);
+      const result = pagoInputSchema.safeParse(recibo);
 
       if (!result.success) {
         const fieldErrors = result.error.flatten().fieldErrors;
         setErrors({
-          id: fieldErrors.id?.[0],
           tipo: fieldErrors.tipo?.[0],
           monto: fieldErrors.monto?.[0],
           fecha: fieldErrors.fecha?.[0],
@@ -67,18 +76,33 @@ function RegistrarForm({ onNuevoRegistro, id }: Props) {
 
         return;
       }
-      console.log(result.data);
-      await PagosPost(result.data);
-      onNuevoRegistro(result.data);
+
+      toastPromise(await createMutation.mutateAsync(result.data), {
+        loading: "Guardando...",
+        error: "No se pudo guardar",
+        success: "Guardado correctamente",
+      });
+      // toast.promise(
+      //   async () => {
+      //     await createMutation.mutateAsync(result.data);
+      //   },
+      //   {
+      //     loading: "Guardando...",
+      //     success: `Se ha creado correctamente ${result.data.tipo}`,
+      //     error: "No se pudo guardar",
+      //   },
+      // );
+
       setNewRecibo(empty());
     } catch (error) {
-      alert(`No se pudo guardar el pago: ${error}`);
+      
+      console.error(`No se pudo guardar el registro: ${error}`);
     }
   };
 
-  const handleChange = <K extends keyof Payment>(
+  const handleChange = <K extends keyof PaymentInputForm>(
     field: K,
-    value: Payment[K],
+    value: PaymentInputForm[K],
   ) => {
     setNewRecibo((prev) => ({
       ...prev,
@@ -90,8 +114,6 @@ function RegistrarForm({ onNuevoRegistro, id }: Props) {
       [field]: undefined,
     }));
   };
-
-
 
   return (
     <>
@@ -166,10 +188,9 @@ function RegistrarForm({ onNuevoRegistro, id }: Props) {
                   step="0.01"
                   value={newRecibo.monto}
                   onValueChange={(values) => {
-                    handleChange("id", id);
                     setNewRecibo((prev) => ({
                       ...prev,
-                      monto: values.floatValue,
+                      monto: Number(values.floatValue),
                     }));
                     if (values.floatValue !== undefined) {
                       setErrors((prev) => ({ ...prev, monto: undefined }));
@@ -186,35 +207,45 @@ function RegistrarForm({ onNuevoRegistro, id }: Props) {
                   Estado
                 </label>
 
-                <Combobox
-                  items={estados}
+                <Select
                   value={newRecibo.estado}
                   onValueChange={(value) =>
-                    handleChange("estado", value ?? "pagado")
+                    handleChange("estado", value as PaymentInputForm["estado"])
                   }
                 >
-                  <ComboboxInput
-                    className="h-10 w-full shadow appearance-none border rounded py-2 px-1 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    placeholder="Seleccionar estado"
-                  />
-                  <ComboboxContent>
-                    <ComboboxEmpty>Elementos no encontrados</ComboboxEmpty>
-                    <ComboboxList>
-                      {(item) => (
-                        <ComboboxItem key={item} value={item}>
-                          {item}
-                        </ComboboxItem>
-                      )}
-                    </ComboboxList>
-                  </ComboboxContent>
-                </Combobox>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Seleccionar estado" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {estados.map((estado) => (
+                      <SelectItem key={estado} value={estado}>
+                        {estado.charAt(0).toUpperCase() + estado.slice(1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <ErrorMessage message={errors.estado} />
               </div>
               <Button
+                disabled={createMutation.isPending}
                 type="submit"
-                className="bg-green-500 text-white hover:bg-green-600 col-span-full lg:justify-self-end"
+                className="mt-6 bg-green-600 text-white shadow-sm
+    transition-all duration-200
+    hover:bg-green-700 hover:shadow-md
+    active:scale-[0.98]
+    disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Registrar
+                {createMutation.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="mr-2 h-4 w-4" />
+                )}
+                {
+                  <span>
+                    {createMutation.isPending ? "Guardando..." : "Guardar"}
+                  </span>
+                }
               </Button>
             </div>
           </form>

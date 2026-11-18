@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { Save, Loader2 } from "lucide-react";
 
 import {
   Dialog,
@@ -70,24 +72,43 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
   }
 
   const handleSave = async () => {
-    const data: ContratoUpdate = {
-      id: contrato.id,
-      tipo: formData.tipo,
-      numero: formData.numero,
-    };
+    try {
+      const data: ContratoUpdate = {
+        id: contrato.id,
+        tipo: formData.tipo,
+        numero: formData.numero,
+      };
 
-    const result = contratoUpdateSchema.safeParse(data);
+      const result = contratoUpdateSchema.safeParse(data);
 
-    if (!result.success) {
-      const fieldErrors = result.error.flatten().fieldErrors;
-      setError({
-        tipo: fieldErrors.tipo?.[0],
-        numero: fieldErrors.numero?.[0],
+      if (!result.success) {
+        const fieldErrors = result.error.flatten().fieldErrors;
+        setError({
+          tipo: fieldErrors.tipo?.[0],
+          numero: fieldErrors.numero?.[0],
+        });
+        return;
+      }
+      //Enviar al server
+      toast.promise(
+        async () => {
+          await updateMutation.mutateAsync(result.data);
+        },
+        {
+          loading: "Actualizando....",
+          success: "Actualizado correctamente",
+          error: "No se pudo actualizar",
+        },
+      );
+      // toast.success("Información actualizada correctamente", {
+      //   description: "La información se ha registrado correctamente.",
+      // });
+    } catch (error) {
+      console.error(error);
+      toast.error("No se pudo actualizar la información", {
+        description: "Ocurrió un error al intentar actualizar la información.",
       });
-      return;
     }
-    //Enviar al server
-    await updateMutation.mutateAsync(result.data);
   };
 
   return (
@@ -134,11 +155,32 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
               <ErrorMessage message={error.numero} />
             </Field>
           </FieldGroup>
-          <DialogFooter>
+          <DialogFooter className="flex-row justify-end gap-2">
             <DialogClose asChild>
               <Button variant="outline">Cancelar</Button>
             </DialogClose>
-            <Button type="submit">Guardar cambios</Button>
+
+            <Button
+              disabled={updateMutation.isPending}
+              type="submit"
+              className="bg-green-600 text-white shadow-sm
+      transition-all duration-200
+      hover:bg-green-700 hover:shadow-md
+      active:scale-[0.98]
+      disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              <span className="inline-flex items-center gap-2">
+                {updateMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+
+                <span>
+                  {updateMutation.isPending ? "Guardando..." : "Guardar"}
+                </span>
+              </span>
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

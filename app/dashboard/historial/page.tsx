@@ -17,67 +17,49 @@ import Link from "next/link";
 import { useState } from "react";
 import { EditModal } from "./components/modal";
 
-import {
-  EditPagos,
-  DeletePagos,
-} from "@/app/services/registrar/pagos";
+import { updatePagos, deletePagos } from "@/app/services/registrar/pagos";
+import { toastPromise } from "@/lib/notifications/toast";
+import { useDeletePagos, useGetPagos } from "@/hooks/pagos/usePago";
+import { UpdatePago } from "@/shared/pago.schema";
 
 function HistorialPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
+  const [selectedPayment, setSelectedPayment] = useState<UpdatePago | null>(null);
 
-  const [historial, setHistorial] = useState<Payment[]>([
-    {
-      id: 1,
-      tipo: "Agua",
-      fecha: "2023-11-11",
-      monto: 100,
-      estado: "pagado",
-    },
-    {
-      id: 2,
-      tipo: "Luz",
-      fecha: "2023-11-12",
-      monto: 200,
-      estado: "pendiente",
-    },
-    {
-      id: 3,
-      tipo: "Internet",
-      fecha: "2023-11-13",
-      monto: 150,
-      estado: "vencido",
-    },
-  ]);
+  const getMutation = useGetPagos()
+  const deleteMutation = useDeletePagos();
 
-  function handleDelete(id: number) {
-    DeletePagos(id);
-    setHistorial((datos) => datos.filter((item) => item.id !== id));
+  async function handleDelete(id: number) {
+    toastPromise(await deleteMutation.mutateAsync(id), {
+      loading: "Eliminando...",
+      success: "Eliminado correctamente",
+      error: "No se pudo eliminar",
+    });
   }
 
-  function handleEdit(payment: Payment) {
+  function handleEdit(payment: UpdatePago) {
     if (payment === null) {
       setSelectedPayment(null);
       setIsModalOpen(false);
       return;
     }
-    
+
     setSelectedPayment(payment);
     setIsModalOpen(true);
 
-    console.log(`Editar recibo con ID: ${payment.id}`);
+  
   }
 
-  function handleSave(updatedPayment: Payment) {
-    EditPagos(updatedPayment);
-    setHistorial((prevData) =>
-      prevData.map((item) =>
-        item.id === updatedPayment.id ? updatedPayment : item,
-      ),
-    );
-    setSelectedPayment(null);
-    setIsModalOpen(false);
-  }
+  // function handleSave(updatedPayment: Payment) {
+  //   EditPagos(updatedPayment);
+  //   setHistorial((prevData) =>
+  //     prevData.map((item) =>
+  //       item.id === updatedPayment.id ? updatedPayment : item,
+  //     ),
+  //   );
+  //   setSelectedPayment(null);
+  //   setIsModalOpen(false);
+  // }
 
   return (
     <>
@@ -114,11 +96,11 @@ function HistorialPage() {
         {/* Modal para editar recibo */}
         {selectedPayment && (
           <EditModal
-          key={selectedPayment.id}
+            key={selectedPayment.id}
             payment={selectedPayment}
             open={isModalOpen}
             onOpenChange={setIsModalOpen}
-            onSave={handleSave}
+            
           />
         )}
 
@@ -126,7 +108,7 @@ function HistorialPage() {
         <div className="container mx-auto py-6">
           <DataTable
             columns={columnsHistorial(handleEdit, handleDelete)}
-            data={historial}
+            data={getMutation.data}
             mostrarEdit={true}
           />
         </div>

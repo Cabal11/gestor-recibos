@@ -25,6 +25,7 @@ import {
 } from "@/app/services/contratos/contratoService";
 import { ContratoUpdate } from "@/shared/contrato.schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 function ContratosPage() {
   const queryClient = useQueryClient();
@@ -58,7 +59,20 @@ function ContratosPage() {
   async function handleDelete(id: number) {
     //Enviar al server id para eliminar
     console.log("Borrando: ", id);
-    await deleteMutation.mutateAsync(id);
+    try {
+      toast.promise(
+        async () => {
+          await deleteMutation.mutateAsync(id);
+        },
+        {
+          loading: "Eliminando...",
+          error: "No se pudo eliminar",
+          success: "Eliminado correctamente",
+        },
+      );
+    } catch (error) {
+      console.error("Fallo al eliminar ", error);
+    }
   }
 
   return (

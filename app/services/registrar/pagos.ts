@@ -1,10 +1,10 @@
 "use server";
 
-import { Payment } from "@/types/payment";
+import { PaymentInputForm, UpdatePago } from "@/shared/pago.schema";
 import { API_URL } from "@/lib/api";
 
 //Guardar pago
-export async function PagosPost(pago: Payment) {
+export async function createPago(pago: PaymentInputForm) {
   const respuesta = await fetch(`${API_URL}/api/pagos`, {
     method: "POST",
     headers: {
@@ -21,7 +21,7 @@ export async function PagosPost(pago: Payment) {
 }
 
 //Obtener pagos
-export async function ObtenerPagos() {
+export async function getAllPagos() {
   const respuesta = await fetch(`${API_URL}/api/pagos`);
 
   if (!respuesta.ok) {
@@ -32,7 +32,7 @@ export async function ObtenerPagos() {
 }
 
 //Editar Pagos
-export async function EditPagos(pago: Payment) {
+export async function updatePagos(pago: UpdatePago) {
   const respuesta = await fetch(`${API_URL}/api/pagos/${pago.id}`, {
     method: "PUT",
     headers: {
@@ -50,7 +50,7 @@ export async function EditPagos(pago: Payment) {
 
 // Eliminar Pagos
 
-export async function DeletePagos(id: number) {
+export async function deletePagos(id: number) {
   const respuesta = await fetch(`${API_URL}/api/pagos/${id}`, {
     method: "DELETE",
     headers: {
@@ -62,5 +62,5 @@ export async function DeletePagos(id: number) {
     throw Error("No se eliminaron los datos");
   }
 
-  return respuesta.json();
+  return id;
 }

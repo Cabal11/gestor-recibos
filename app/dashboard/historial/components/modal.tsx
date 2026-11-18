@@ -25,19 +25,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ErrorMessage from "../../components/error-message";
 import { Payment } from "@/types/payment"
-import { pagoSchema, PaymentForm } from "@/shared/pago.schema";
+import { pagoInputSchema, PaymentInputForm, UpdatePago, updatePagoSchema } from "@/shared/pago.schema";
+import { useUpdatePagos } from "@/hooks/pagos/usePago";
+import { toast } from "sonner";
+import { toastPromise } from "@/lib/notifications/toast";
 
 interface EditRecibo {
-  payment: Payment;
+  payment: UpdatePago;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (updatedPayment: Payment) => void;
+  // onSave: (updatedPayment: Payment) => void;
 }
 
 const estados = ["pagado", "pendiente", "vencido"];
 
-export function EditModal({ payment, open, onOpenChange, onSave }: EditRecibo) {
-  const [formData, setFormData] = useState<Payment>({
+export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
+  
+  const updateMutation = useUpdatePagos()
+  
+  const [formData, setFormData] = useState<UpdatePago>({
     id: payment.id,
     tipo: payment.tipo,
     fecha: payment.fecha,
@@ -46,7 +52,7 @@ export function EditModal({ payment, open, onOpenChange, onSave }: EditRecibo) {
   });
 
   const [error, setError] = useState<
-    Partial<Record<keyof PaymentForm, string>>
+    Partial<Record<keyof PaymentInputForm, string>>
   >({});
 
   const handleChange = <K extends keyof Payment>(
@@ -60,35 +66,29 @@ export function EditModal({ payment, open, onOpenChange, onSave }: EditRecibo) {
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
-      setFormData({
-        id: 0,
-        tipo: "",
-        fecha: "",
-        monto: 0,
-        estado: "",
-      });
+      
 
       setError({});
     }
     onOpenChange(nextOpen);
   }
 
-  const handleSave = (
-    payment: Payment,
+  const handleSave = async (
+    payment: UpdatePago,
 
-    onSave: (updatedPayment: Payment) => void,
+    // onSave: (updatedPayment: Payment) => void,
   ) => {
-    setError({});
+    
 
-    const updatedPayment: Payment = {
-      id: payment.id || 0,
+    const updatedPayment: UpdatePago = {
+      id: payment.id ,
       tipo: formData.tipo,
       fecha: formData.fecha,
       monto: formData.monto,
       estado: formData.estado,
     };
 
-    const result = pagoSchema.safeParse(updatedPayment);
+    const result = updatePagoSchema.safeParse(updatedPayment);
 
     if (!result.success) {
       const fieldErrors = result.error.flatten().fieldErrors;
@@ -101,7 +101,11 @@ export function EditModal({ payment, open, onOpenChange, onSave }: EditRecibo) {
       return;
     }
 
-    onSave(updatedPayment);
+    toastPromise(await updateMutation.mutateAsync(result.data),
+  {loading: "Actualizando...",
+  success: "Actualizado correctamente",
+error: "No se pudo actualizar"})
+
   };
 
   return (
@@ -110,7 +114,7 @@ export function EditModal({ payment, open, onOpenChange, onSave }: EditRecibo) {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            handleSave(payment, onSave);
+            handleSave(payment);
           }}
         >
           <DialogHeader>

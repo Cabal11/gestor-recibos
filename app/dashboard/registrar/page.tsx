@@ -27,40 +27,74 @@ import { NumericFormat } from "react-number-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
-import { Payment } from "@/types/payment";
+import { PaymentInputForm, UpdatePago } from "@/shared/pago.schema";
 import Link from "next/link";
+import { useDeletePagos, useGetPagos } from "@/hooks/pagos/usePago";
+import { EditModal } from "./components/modal";
+import { toast } from "sonner";
+import { error } from "console";
+
 
 function RegistrarPage() {
-  // Variebles
-  const estados = ["pagado", "pendiente", "vencido"];
-  const today = new Date();
-  const fechaActual = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0"),
-  ].join("-");
+  //mutation
+  const pagosMutation = useGetPagos();
+  const deletePago = useDeletePagos();
 
-  const empty = (): Payment => ({
-    id: 0,
-    tipo: "",
-    fecha: fechaActual,
-    monto: undefined,
-    estado: undefined,
-  });
+  const [selectedPago, setSelectedPago] = useState<UpdatePago | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
-  // Estados
-  const [newRecibo, setNewRecibo] = useState<Payment>(empty());
-  const [recibosRecientes, setRecibosRecientes] = useState<Payment[]>([]);
-
-  // Funciones
-  const handleSave = (recibo: Payment) => {
-    setRecibosRecientes([...recibosRecientes, recibo]);
-    setNewRecibo(empty());
+  const handleEdit = (pago: UpdatePago) => {
+    setSelectedPago(pago);
+    setModalOpen(true);
   };
 
-  useEffect(() => {
-    console.log(recibosRecientes);
-  }, [recibosRecientes]);
+  const handleDelete = (id: number) => {
+    //Eliminar Id
+    console.log("Id: ", id)
+    try {
+      toast.promise(async () => {
+         await deletePago.mutateAsync(id)
+       
+      }, {
+        loading: "Eliminando...",
+        error: "No se pudo eliminar",
+        success: "Eliminado correctamente",
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  // Variebles
+  // const estados = ["pagado", "pendiente", "vencido"];
+  // const today = new Date();
+  // const fechaActual = [
+  //   today.getFullYear(),
+  //   String(today.getMonth() + 1).padStart(2, "0"),
+  //   String(today.getDate()).padStart(2, "0"),
+  // ].join("-");
+
+  // const empty = (): PaymentInputForm => ({
+
+  //   tipo: "",
+  //   fecha: fechaActual,
+  //   monto: undefined,
+  //   estado: undefined,
+  // });
+
+  // // Estados
+  // const [newRecibo, setNewRecibo] = useState<Payment>(empty());
+  // const [recibosRecientes, setRecibosRecientes] = useState<Payment[]>([]);
+
+  // // Funciones
+  // const handleSave = (recibo: Payment) => {
+  //   setRecibosRecientes([...recibosRecientes, recibo]);
+  //   setNewRecibo(empty());
+  // };
+
+  // useEffect(() => {
+  //   console.log(recibosRecientes);
+  // }, [recibosRecientes]);
 
   return (
     <>
@@ -75,12 +109,12 @@ function RegistrarPage() {
             <BreadcrumbList>
               <BreadcrumbItem className="hidden md:block">
                 <BreadcrumbLink>
-                  <Link href="/dashboard">Home</Link>
+                  <Link href="/dashboard">Inicio</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
-                <BreadcrumbPage>Registrar pagos</BreadcrumbPage>
+                <BreadcrumbPage>Registrar </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -90,21 +124,33 @@ function RegistrarPage() {
       <div className="w-full max-w-4xl mx-auto px-4">
         {/* Formulario de guardar recibos */}
         <RegistrarForm
-          onNuevoRegistro={handleSave}
-          id={recibosRecientes.length + 1}
+        // onNuevoRegistro={handleSave}
+        // id={recibosRecientes.length + 1}
         />
+        {selectedPago && (
+          <EditModal
+            key={selectedPago.id}
+            pago={selectedPago}
+            open={modalOpen}
+            onOpenChange={setModalOpen}
+          />
+        )}
 
         <section className="bg-gray-100 w-full mx-auto rounded-xl p-4 mt-10">
           <label className="block text-gray-700 text-sm font-bold">
-            Pagos recientes
+            Conceptos recientes
           </label>
-          <div className="">
-            <DataTable
-              columns={columnsRegistrar}
-              data={recibosRecientes}
-              mostrarEdit={false}
-            />
-          </div>
+          <div className="container mx-auto py-6">
+                    {pagosMutation.isPending ? (
+                      "Cargando...."
+                    ) : (
+                      <DataTable
+                        data={pagosMutation.data ?? []}
+                        columns={columnsRegistrar(handleEdit, handleDelete)}
+                        mostrarEdit={true}
+                      />
+                    )}
+                  </div>
         </section>
       </div>
     </>

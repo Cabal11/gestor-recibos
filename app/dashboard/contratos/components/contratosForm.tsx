@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Toaster } from "@/components/ui/sonner";
 import { Save, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   ContratoInputForm,
@@ -12,7 +12,6 @@ import {
 import ErrorMessage from "../../components/error-message";
 import { createContrato } from "@/app/services/contratos/contratoService";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 //----------Form para guardar contrato-----------
 export default function ContratosForm() {
@@ -73,16 +72,25 @@ export default function ContratosForm() {
               }
               //Enviar si todo esta bien
               try {
-                await mutation.mutateAsync(result.data);
-                toast.success("Contrato guardado correctamente", {
-                  description: "La información se ha registrado correctamente.",
-                });
+                toast.promise(
+                  async () => {
+                    await mutation.mutateAsync(result.data);
+                  },
+                  {
+                    loading: "Enviando...",
+                    success: () => `${formData.tipo} fue guardado`,
+                    error: "No se pudo guardar la información",
+                  },
+                );
+                // toast.success("información guardada correctamente", {
+                //   description: "La información se ha registrado correctamente.",
+                // });
               } catch (error) {
-                console.error(error)
-                 toast.error("No se pudo guardar la información", {
-                   description:
-                     "Ocurrió un error al intentar guardar la información.",
-                 });
+                console.error(error);
+                toast.error("No se pudo guardar la información", {
+                  description:
+                    "Ocurrió un error al intentar guardar la información.",
+                });
               }
             }}
             className="flex flex-col gap-1 items-center"
@@ -132,17 +140,19 @@ export default function ContratosForm() {
     active:scale-[0.98]
     disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {mutation.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Guardando...
-                </>
-              ) : (
-                <>
+              
+              {mutation.isPending ? 
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+               : 
+             
                   <Save className="mr-2 h-4 w-4" />
-                  Guardar
-                </>
-              )}
+                
+              }
+              {
+                <span>
+                  {mutation.isPending ? "Guardando..." : "Guardar"}
+                </span>
+              }
             </Button>
           </form>
         </div>
