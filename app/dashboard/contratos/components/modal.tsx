@@ -25,8 +25,8 @@ import {
   contratoUpdateSchema,
 } from "@/shared/contrato.schema";
 
-import { editContrato } from "@/app/services/contratos/contratoService";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { useUpdateContrato } from "@/hooks/contratos/useContrato";
 
 interface EditContrato {
   contrato: ContratoUpdate;
@@ -35,15 +35,9 @@ interface EditContrato {
 }
 
 export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
-  //Mutation para actualizar y queryclient
-  const queryClient = useQueryClient();
-  const updateMutation = useMutation({
-    mutationFn: editContrato,
-    onSuccess: () => {
-      handleOpenChange(false);
-      return queryClient.invalidateQueries({ queryKey: ["contratos"] });
-    },
-  });
+  //Llamar mutation para actualizar y queryclient
+  
+  const updateMutation = useUpdateContrato()
 
   const [formData, setFormData] = useState<ContratoInputForm>({
     tipo: contrato.tipo,
@@ -100,9 +94,7 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
           error: "No se pudo actualizar",
         },
       );
-      // toast.success("Información actualizada correctamente", {
-      //   description: "La información se ha registrado correctamente.",
-      // });
+      
     } catch (error) {
       console.error(error);
       toast.error("No se pudo actualizar la información", {

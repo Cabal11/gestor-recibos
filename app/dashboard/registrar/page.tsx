@@ -40,8 +40,6 @@ function RegistrarPage() {
   };
 
   const handleDelete = (id: number) => {
-    //Eliminar Id
-    console.log("Id: ", id)
     try {
       toast.promise(async () => {
          await deletePago.mutateAsync(id)

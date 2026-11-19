@@ -19,31 +19,20 @@ import {
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 
-import {
-  deleteContrato,
-  getContratos,
-} from "@/app/services/contratos/contratoService";
 import { ContratoUpdate } from "@/shared/contrato.schema";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
 import { toast } from "sonner";
+import {
+  useDeleteContrato,
+  useGetContratos,
+} from "@/hooks/contratos/useContrato";
 
 function ContratosPage() {
-  const queryClient = useQueryClient();
-
   //Inicializar queries para eliminar datos
-  const deleteMutation = useMutation({
-    mutationFn: deleteContrato,
-    onSuccess: () => {
-      //Invalidar los datos y que actualice
-      return queryClient.invalidateQueries({ queryKey: ["contratos"] });
-    },
-  });
+  const deleteMutation = useDeleteContrato();
 
   //Inicializar queries para obtener datos
-  const { isPending, data, isError, error } = useQuery({
-    queryKey: ["contratos"],
-    queryFn: getContratos,
-  });
+  const { isPending, data } = useGetContratos();
 
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -56,23 +45,19 @@ function ContratosPage() {
     setModalOpen(true);
   }
 
-  async function handleDelete(id: number) {
+  function handleDelete(id: number) {
     //Enviar al server id para eliminar
-    console.log("Borrando: ", id);
-    try {
-      toast.promise(
-        async () => {
-          await deleteMutation.mutateAsync(id);
-        },
-        {
-          loading: "Eliminando...",
-          error: "No se pudo eliminar",
-          success: "Eliminado correctamente",
-        },
-      );
-    } catch (error) {
-      console.error("Fallo al eliminar ", error);
-    }
+
+    toast.promise(
+      async () => {
+        await deleteMutation.mutateAsync(id);
+      },
+      {
+        loading: "Eliminando...",
+        error: "No se pudo eliminar",
+        success: "Eliminado correctamente",
+      },
+    );
   }
 
   return (

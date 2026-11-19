@@ -10,8 +10,8 @@ import {
   contratoInputSchema,
 } from "@/shared/contrato.schema";
 import ErrorMessage from "../../components/error-message";
-import { createContrato } from "@/app/services/contratos/contratoService";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+
+import { useCreateContrato } from "@/hooks/contratos/useContrato";
 
 //----------Form para guardar contrato-----------
 export default function ContratosForm() {
@@ -27,18 +27,9 @@ export default function ContratosForm() {
     Partial<Record<keyof ContratoInputForm, string>>
   >({});
 
-  //Definir useQueryClient para enviar e invalidar los datos en caso de success
-  const query = useQueryClient();
+  //LLamar la mutacion
 
-  const mutation = useMutation({
-    //Envia los datos al server
-    mutationFn: createContrato,
-    //Invalida y refresca los datos si fue success
-    onSuccess: () => {
-      setFormData(emptyContrato);
-      return query.invalidateQueries({ queryKey: ["contratos"] });
-    },
-  });
+  const createContratoMutation = useCreateContrato()
 
   const handleChange = <K extends keyof ContratoInputForm>(
     field: K,
@@ -74,17 +65,15 @@ export default function ContratosForm() {
               try {
                 toast.promise(
                   async () => {
-                    await mutation.mutateAsync(result.data);
+                    await createContratoMutation.mutateAsync(result.data);
                   },
                   {
                     loading: "Enviando...",
-                    success: () => `${formData.tipo} fue guardado`,
+                    success: () => {return `${formData.tipo} fue guardado`},
                     error: "No se pudo guardar la información",
                   },
                 );
-                // toast.success("información guardada correctamente", {
-                //   description: "La información se ha registrado correctamente.",
-                // });
+                
               } catch (error) {
                 console.error(error);
                 toast.error("No se pudo guardar la información", {
@@ -132,7 +121,7 @@ export default function ContratosForm() {
             </div>
 
             <Button
-              disabled={mutation.isPending}
+              disabled={createContratoMutation.isPending}
               type="submit"
               className="mt-6 bg-green-600 text-white shadow-sm
     transition-all duration-200
@@ -141,7 +130,7 @@ export default function ContratosForm() {
     disabled:cursor-not-allowed disabled:opacity-70"
             >
               
-              {mutation.isPending ? 
+              {createContratoMutation.isPending ? 
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                : 
              
@@ -150,7 +139,7 @@ export default function ContratosForm() {
               }
               {
                 <span>
-                  {mutation.isPending ? "Guardando..." : "Guardar"}
+                  {createContratoMutation.isPending ? "Guardando..." : "Guardar"}
                 </span>
               }
             </Button>
