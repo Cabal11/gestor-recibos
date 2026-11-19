@@ -1,14 +1,6 @@
 "use client";
 import React from "react";
 import { useState } from "react";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@/components/ui/combobox";
 
 import {
   Select,
@@ -17,6 +9,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+import { format } from "date-fns";
+import { Calendar as CalendarIcon } from "lucide-react";
+
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 import { Save, Loader2 } from "lucide-react";
 
@@ -27,18 +29,13 @@ import { Input } from "@/components/ui/input";
 
 import { PaymentInputForm, pagoInputSchema } from "@/shared/pago.schema";
 
-import { createPago } from "@/app/services/registrar/pagos";
-import { toast } from "sonner";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCreatePagos } from "@/hooks/pagos/usePago";
 import { toastPromise } from "@/lib/notifications/toast";
 
-// interface Props {
-//   onNuevoRegistro: (recibo: Payment) => void;
-//   id: number;
-// }
-
 function RegistrarForm() {
+  const [date, setDate] = useState<Date>();
+  const [open, setOpen] = useState(false);
+
   const today = new Date();
   const fechaActual = [
     today.getFullYear(),
@@ -82,20 +79,9 @@ function RegistrarForm() {
         error: "No se pudo guardar",
         success: "Guardado correctamente",
       });
-      // toast.promise(
-      //   async () => {
-      //     await createMutation.mutateAsync(result.data);
-      //   },
-      //   {
-      //     loading: "Guardando...",
-      //     success: `Se ha creado correctamente ${result.data.tipo}`,
-      //     error: "No se pudo guardar",
-      //   },
-      // );
 
       setNewRecibo(empty());
     } catch (error) {
-      
       console.error(`No se pudo guardar el registro: ${error}`);
     }
   };
@@ -117,139 +103,180 @@ function RegistrarForm() {
 
   return (
     <>
-      <section className="bg-gray-100 mx-auto mt-5 rounded-xl p-4">
-        <div>
-          <h2 className="text-xl font-bold mb-4 text-center">
-            Formulario de registro
-          </h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
+      <section className="w-full">
+        <form
+          className="w-full rounded-xl border border-border bg-card text-card-foreground p-5 sm:p-6 space-y-6"
+          onSubmit={(e) => {
+            e.preventDefault();
 
-              handleSave(newRecibo);
-            }}
-            className="w-full"
-          >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 text-sm font-bold mb-2"
-                  htmlFor="tipo"
-                >
-                  ¿Qué pagaste?
-                </label>
-                <Input
-                  className="h-10 w-full shadow appearance-none border rounded w- py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  id="tipo"
-                  type="text"
-                  placeholder="Ej: agua, luz, etc."
-                  value={newRecibo.tipo}
-                  onChange={(e) => handleChange("tipo", e.currentTarget.value)}
-                />
-                <ErrorMessage message={errors.tipo} />
-              </div>
+            handleSave(newRecibo);
+          }}
+        >
+          <div className="space-y-1">
+            <h2 className="text-xl font-semibold tracking-tight">
+              Formulario de registro
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Completa la información del nuevo pago.
+            </p>
+          </div>
 
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 text-sm font-bold mb-2"
-                  htmlFor="fecha"
-                >
-                  Fecha de pago
-                </label>
-                <Input
-                  className="w-full h-10 shadow appearance-none border rounded py-2 px-6 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  id="fecha"
-                  type="date"
-                  value={newRecibo.fecha}
-                  onChange={(e) => handleChange("fecha", e.currentTarget.value)}
-                />
-                <ErrorMessage message={errors.fecha} />
-              </div>
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 text-sm font-bold mb-2"
-                  htmlFor="monto"
-                >
-                  Monto
-                </label>
-                {/* <span className="text-gray-700 text-lg font-bold absolute ml-2 mt-0.5">
-                ₡
-              </span> */}
-                <NumericFormat
-                  className="h-10 w-full shadow appearance-none border rounded py-2 px-6 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  id="monto"
-                  prefix="₡"
-                  thousandSeparator=","
-                  customInput={Input}
-                  allowNegative={false}
-                  fixedDecimalScale
-                  placeholder="0"
-                  min="0"
-                  step="0.01"
-                  value={newRecibo.monto}
-                  onValueChange={(values) => {
-                    setNewRecibo((prev) => ({
-                      ...prev,
-                      monto: Number(values.floatValue),
-                    }));
-                    if (values.floatValue !== undefined) {
-                      setErrors((prev) => ({ ...prev, monto: undefined }));
-                    }
-                  }}
-                />
-                <ErrorMessage message={errors.monto} />
-              </div>
-              <div>
-                <label
-                  className="block text-gray-700 text-sm font-bold mb-2"
-                  htmlFor="estado"
-                >
-                  Estado
-                </label>
-
-                <Select
-                  value={newRecibo.estado}
-                  onValueChange={(value) =>
-                    handleChange("estado", value as PaymentInputForm["estado"])
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Seleccionar estado" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {estados.map((estado) => (
-                      <SelectItem key={estado} value={estado}>
-                        {estado.charAt(0).toUpperCase() + estado.slice(1)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <ErrorMessage message={errors.estado} />
-              </div>
-              <Button
-                disabled={createMutation.isPending}
-                type="submit"
-                className="mt-6 bg-green-600 text-white shadow-sm
-    transition-all duration-200
-    hover:bg-green-700 hover:shadow-md
-    active:scale-[0.98]
-    disabled:cursor-not-allowed disabled:opacity-70"
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Concepto */}
+            <div className="space-y-2">
+              <label
+                className="text-sm font-medium text-foreground"
+                htmlFor="tipo"
               >
-                {createMutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Save className="mr-2 h-4 w-4" />
-                )}
-                {
-                  <span>
-                    {createMutation.isPending ? "Guardando..." : "Guardar"}
-                  </span>
-                }
-              </Button>
+                ¿Qué pagaste?
+              </label>
+
+              <Input
+                className="h-10 w-full"
+                id="tipo"
+                type="text"
+                placeholder="Ej: agua, luz, etc."
+                value={newRecibo.tipo}
+                onChange={(e) => handleChange("tipo", e.currentTarget.value)}
+              />
+
+              <ErrorMessage message={errors.tipo} />
             </div>
-          </form>
-        </div>
+
+            {/* Fecha */}
+            <div className="space-y-2">
+              <label
+                className="text-sm font-medium text-foreground"
+                htmlFor="fecha"
+              >
+                Fecha de pago
+              </label>
+
+              <Input
+                className="h-10 w-full"
+                id="fecha"
+                type="date"
+                value={newRecibo.fecha}
+                onChange={(e) => handleChange("fecha", e.currentTarget.value)}
+              />
+
+              {/* <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                  id="fecha"
+                  
+                    variant="outline"
+                    data-empty={!date}
+                    className="w-full h-10 justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
+                  >
+                    <CalendarIcon />
+                    {date ? (
+                      // format(date, "PPP")
+                      date.toLocaleDateString()
+                    ) : (
+                      <span>Seleccione la fecha</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="start" side="bottom" className="w-auto p-0">
+                  <Calendar
+                  
+                    mode="single"
+                    captionLayout="dropdown"
+                    selected={date}
+                    onSelect={(date) => {
+                      setDate(date);
+                      handleChange("fecha", date?.toLocaleDateString() ?? "");
+                      setOpen(false);
+                    }}
+                  />
+                </PopoverContent>
+              </Popover> */}
+
+              <ErrorMessage message={errors.fecha} />
+            </div>
+
+            {/* Monto */}
+            <div className="relative space-y-2">
+              <label
+                className="text-sm font-medium text-foreground"
+                htmlFor="monto"
+              >
+                Monto
+              </label>
+
+              <NumericFormat
+                className="h-10 w-full tabular-nums"
+                id="monto"
+                customInput={Input}
+                inputMode="decimal"
+                prefix="₡"
+                thousandSeparator=","
+                decimalSeparator="."
+                allowNegative={false}
+                fixedDecimalScale
+                decimalScale={2}
+                placeholder="0"
+                value={Number.isNaN(newRecibo.monto) ? "" : newRecibo.monto}
+                onValueChange={(values) => {
+                  handleChange("monto", values.floatValue ?? NaN);
+                }}
+              />
+
+              <ErrorMessage message={errors.monto} />
+            </div>
+
+            {/* Estado */}
+            <div className="space-y-2">
+              <label
+                className="text-sm font-medium text-foreground"
+                htmlFor="estado"
+              >
+                Estado
+              </label>
+
+              <Select
+                value={newRecibo.estado}
+                onValueChange={(value) =>
+                  handleChange("estado", value as PaymentInputForm["estado"])
+                }
+              >
+                <SelectTrigger className="h-10 w-full" id="estado">
+                  <SelectValue placeholder="Seleccionar estado" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {estados.map((estado) => (
+                    <SelectItem key={estado} value={estado}>
+                      {estado.charAt(0).toUpperCase() + estado.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <ErrorMessage message={errors.estado} />
+            </div>
+          </div>
+
+          {/* Acciones */}
+          <div className="flex justify-end border-t border-border pt-5">
+            <Button
+              disabled={createMutation.isPending}
+              type="submit"
+              className="w-full sm:w-auto min-w-36"
+            >
+              {createMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="mr-2 h-4 w-4" />
+              )}
+
+              <span>
+                {createMutation.isPending ? "Guardando..." : "Guardar"}
+              </span>
+            </Button>
+          </div>
+        </form>
       </section>
     </>
   );

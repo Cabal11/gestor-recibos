@@ -25,18 +25,8 @@ import {
 } from "@/shared/pago.schema";
 
 import { useUpdatePagos } from "@/hooks/pagos/usePago";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { NumericFormat } from "react-number-format";
-
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@/components/ui/combobox";
-
 
 import {
   Select,
@@ -131,25 +121,38 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden bg-card text-card-foreground">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             handleSave();
           }}
+          className="flex flex-col"
         >
-          <DialogHeader>
-            <DialogTitle>Actualizar datos</DialogTitle>
-            <DialogDescription>
-              Realiza los cambios necesarios en el formulario y haz clic en
-              guardar cuando hayas terminado.
+          {/* Encabezado */}
+          <DialogHeader className="p-6 pb-5 space-y-2">
+            <DialogTitle className="text-lg font-semibold tracking-tight">
+              Actualizar datos
+            </DialogTitle>
+
+            <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+              Realiza los cambios necesarios y guarda cuando hayas terminado.
             </DialogDescription>
           </DialogHeader>
-          <FieldGroup>
-            {/* Tipo de concepto */}
+
+          {/* Campos */}
+          <FieldGroup className="px-6 pb-6 gap-5">
+            {/* Tipo */}
             <Field>
-              <Label htmlFor="tipo-1">Tipo</Label>
+              <Label
+                className="text-sm font-medium text-foreground"
+                htmlFor="tipo-1"
+              >
+                Tipo
+              </Label>
+
               <Input
+                className="h-10 w-full bg-background"
                 id="tipo-1"
                 name="tipo"
                 value={formData.tipo}
@@ -157,78 +160,79 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
                   handleChange("tipo", event.currentTarget.value)
                 }
               />
+
               <ErrorMessage message={error.tipo} />
             </Field>
 
-            {/* Fecha de concepto */}
+            {/* Fecha */}
             <Field>
-              <label
-                className="block text-gray-700 text-sm font-bold mb-2"
+              <Label
+                className="text-sm font-medium text-foreground"
                 htmlFor="fecha"
               >
                 Fecha de pago
-              </label>
+              </Label>
+
               <Input
-                className="w-full h-10 shadow appearance-none border rounded py-2 px-6 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="h-10 w-full bg-background"
                 id="fecha"
                 type="date"
                 value={formData.fecha}
                 onChange={(e) => handleChange("fecha", e.currentTarget.value)}
               />
+
               <ErrorMessage message={error.fecha} />
             </Field>
 
-            {/* Monto del concepto */}
+            {/* Monto */}
             <Field>
-              <label
-                className="block text-gray-700 text-sm font-bold mb-2"
+              <Label
+                className="text-sm font-medium text-foreground"
                 htmlFor="monto"
               >
                 Monto
-              </label>
-              {/* <span className="text-gray-700 text-lg font-bold absolute ml-2 mt-0.5">
-                ₡
-              </span> */}
+              </Label>
+
               <NumericFormat
-                className="h-10 w-full shadow appearance-none border rounded py-2 px-6 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="h-10 w-full bg-background tabular-nums"
                 id="monto"
+                customInput={Input}
+                inputMode="decimal"
                 prefix="₡"
                 thousandSeparator=","
-                customInput={Input}
+                decimalSeparator="."
                 allowNegative={false}
                 fixedDecimalScale
+                decimalScale={2}
                 placeholder="0"
-                min="0"
-                step="0.01"
                 value={formData.monto}
                 onValueChange={(values) => {
                   setFormData((prev) => ({
                     ...prev,
-                    monto: Number(values),
+                    monto: values.floatValue ?? 0,
                   }));
-                  // if (values.floatValue !== undefined) {
-                  //   setError((prev) => ({ ...prev, monto: undefined }));
-                  // }
                 }}
               />
+
               <ErrorMessage message={error.monto} />
             </Field>
 
-            {/* Estado del concepto */}
+            {/* Estado */}
             <Field>
-              <label
-                className="block text-gray-700 text-sm font-bold mb-2"
+              <Label
+                className="text-sm font-medium text-foreground"
                 htmlFor="estado"
               >
                 Estado
-              </label>
+              </Label>
+
               <Select
                 value={formData.estado}
                 onValueChange={(value) =>
                   handleChange("estado", value as PaymentInputForm["estado"])
                 }
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="h-10 w-full bg-background">
                   <SelectValue placeholder="Seleccionar estado" />
                 </SelectTrigger>
 
@@ -240,45 +244,28 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
                   ))}
                 </SelectContent>
               </Select>
-              {/* <Combobox
-              id="estado"
-                items={estados}
-                value={formData.estado}
-                onValueChange={(value) =>
-                  handleChange("estado", value)
-                }
-              >
-                <ComboboxInput
-                  className="h-10 w-full shadow appearance-none border rounded py-2 px-1 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  placeholder="Seleccionar estado"
-                />
-                <ComboboxContent>
-                  <ComboboxEmpty>Elementos no encontrados</ComboboxEmpty>
-                  <ComboboxList>
-                    {(item) => (
-                      <ComboboxItem key={item} value={item}>
-                        {item}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox> */}
+
               <ErrorMessage message={error.estado} />
             </Field>
           </FieldGroup>
-          <DialogFooter className="flex-row justify-end gap-2">
+
+          {/* Acciones */}
+          <DialogFooter className="border-t border-border bg-muted/30 px-6 py-5 space-y-3 flex-row justify-end gap-3">
             <DialogClose asChild>
-              <Button variant="outline">Cancelar</Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1 sm:flex-none"
+              >
+                Cancelar
+              </Button>
             </DialogClose>
 
             <Button
               disabled={updateMutation.isPending}
               type="submit"
-              className="bg-green-600 text-white shadow-sm
-      transition-all duration-200
-      hover:bg-green-700 hover:shadow-md
-      active:scale-[0.98]
-      disabled:cursor-not-allowed disabled:opacity-70"
+              variant="default"
+              className="flex-1 sm:flex-none min-w-32"
             >
               <span className="inline-flex items-center gap-2">
                 {updateMutation.isPending ? (

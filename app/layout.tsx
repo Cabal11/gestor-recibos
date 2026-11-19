@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-providers";
 import "./globals.css";
 import Providers from "./providers";
 import { Toaster } from "sonner";
@@ -26,15 +27,23 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="es"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <Providers>
-          <Toaster position="top-right" richColors closeButton />
+      <body className={`min-h-full flex flex-col ${geistSans.variable} ${geistMono.variable} font-sans`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <Providers>
+            <Toaster position="top-right" richColors closeButton />
 
-          {children}
-        </Providers>
+            {children}
+          </Providers>
+        </ThemeProvider>
       </body>
     </html>
   );
