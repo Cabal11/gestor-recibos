@@ -17,16 +17,18 @@ import Link from "next/link";
 import { useState } from "react";
 import { EditModal } from "./components/modal";
 
-import { updatePagos, deletePagos } from "@/app/services/registrar/pagos";
+import { updatePagos, deletePagos } from "@/app/services/registrar/pagoService";
 import { toastPromise } from "@/lib/notifications/toast";
 import { useDeletePagos, useGetPagos } from "@/hooks/pagos/usePago";
 import { UpdatePago } from "@/shared/pago.schema";
 
 function HistorialPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPayment, setSelectedPayment] = useState<UpdatePago | null>(null);
+  const [selectedPayment, setSelectedPayment] = useState<UpdatePago | null>(
+    null,
+  );
 
-  const getMutation = useGetPagos()
+  const getMutation = useGetPagos();
   const deleteMutation = useDeletePagos();
 
   async function handleDelete(id: number) {
@@ -46,8 +48,6 @@ function HistorialPage() {
 
     setSelectedPayment(payment);
     setIsModalOpen(true);
-
-  
   }
 
   // function handleSave(updatedPayment: Payment) {
@@ -100,7 +100,6 @@ function HistorialPage() {
             payment={selectedPayment}
             open={isModalOpen}
             onOpenChange={setIsModalOpen}
-            
           />
         )}
 

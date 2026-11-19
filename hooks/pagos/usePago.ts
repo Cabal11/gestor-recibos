@@ -1,4 +1,9 @@
-import { createPago, deletePagos, getAllPagos, updatePagos } from "@/app/services/registrar/pagos";
+import {
+  createPago,
+  deletePagos,
+  getAllPagos,
+  updatePagos,
+} from "@/app/services/registrar/pagoService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useGetPagos() {
