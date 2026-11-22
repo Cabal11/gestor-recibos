@@ -13,3 +13,7 @@ export const toastPromise = <T> (promise: Promise<T>, message: Message) => {
     error: message.error,
   });
 };
+
+export function toastError() {
+  return toast.error("No se pudo conectar al servidor")
+}

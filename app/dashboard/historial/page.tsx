@@ -1,7 +1,6 @@
 "use client";
 import { DataTable } from "../components/data-table";
 import { columnsHistorial } from "../components/columns";
-import { Payment } from "@/types/payment";
 
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -17,7 +16,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { EditModal } from "./components/modal";
 
-import { updatePagos, deletePagos } from "@/app/services/registrar/pagoService";
 import { toastPromise } from "@/lib/notifications/toast";
 import { useDeletePagos, useGetPagos } from "@/hooks/pagos/usePago";
 import { UpdatePago } from "@/shared/pago.schema";
@@ -31,8 +29,8 @@ function HistorialPage() {
   const getMutation = useGetPagos();
   const deleteMutation = useDeletePagos();
 
-  async function handleDelete(id: number) {
-    toastPromise(await deleteMutation.mutateAsync(id), {
+  function handleDelete(id: number) {
+    toastPromise(deleteMutation.mutateAsync(id), {
       loading: "Eliminando...",
       success: "Eliminado correctamente",
       error: "No se pudo eliminar",
@@ -49,17 +47,6 @@ function HistorialPage() {
     setSelectedPayment(payment);
     setIsModalOpen(true);
   }
-
-  // function handleSave(updatedPayment: Payment) {
-  //   EditPagos(updatedPayment);
-  //   setHistorial((prevData) =>
-  //     prevData.map((item) =>
-  //       item.id === updatedPayment.id ? updatedPayment : item,
-  //     ),
-  //   );
-  //   setSelectedPayment(null);
-  //   setIsModalOpen(false);
-  // }
 
   return (
     <>
@@ -86,30 +73,31 @@ function HistorialPage() {
           </Breadcrumb>
         </div>
       </header>
+      {/* Modal para editar recibo */}
+      {selectedPayment && (
+        <EditModal
+          key={selectedPayment.id}
+          payment={selectedPayment}
+          open={isModalOpen}
+          onOpenChange={setIsModalOpen}
+        />
+      )}
 
       {/* Contenido principal */}
-      <section className="bg-gray-100 sm:w-sm lg:w-lg mx-auto rounded-xl mt-10 p-4">
-        <label className="block text-gray-700 text-sm font-bold mb-2">
-          Historial de pagos realizados
-        </label>
-
-        {/* Modal para editar recibo */}
-        {selectedPayment && (
-          <EditModal
-            key={selectedPayment.id}
-            payment={selectedPayment}
-            open={isModalOpen}
-            onOpenChange={setIsModalOpen}
-          />
-        )}
+      <section className="sm:w-sm lg:w-lg mx-auto rounded-xl border border-border bg-card text-card-foreground p-4 mt-10">
+        <h2 className="text-lg">Historial de pagos realizados</h2>
 
         {/* Tabla de datos y botones */}
-        <div className="container mx-auto py-6">
-          <DataTable
-            columns={columnsHistorial(handleEdit, handleDelete)}
-            data={getMutation.data}
-            mostrarEdit={true}
-          />
+        <div className="w-full py-6">
+          {getMutation.isPending ? (
+            "Cargando...."
+          ) : (
+            <DataTable
+              data={getMutation.data ?? []}
+              columns={columnsHistorial(handleEdit, handleDelete)}
+              mostrarEdit={true}
+            />
+          )}
         </div>
       </section>
     </>

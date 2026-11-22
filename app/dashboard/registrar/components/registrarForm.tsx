@@ -2,40 +2,20 @@
 import React from "react";
 import { useState } from "react";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-import { format } from "date-fns";
-import { Calendar as CalendarIcon } from "lucide-react";
-
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-
 import { Save, Loader2 } from "lucide-react";
 
 import { NumericFormat } from "react-number-format";
-import { Button } from "@/components/ui/button";
+
 import ErrorMessage from "../../components/error-message";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 import { PaymentInputForm, pagoInputSchema } from "@/shared/pago.schema";
 
 import { useCreatePagos } from "@/hooks/pagos/usePago";
-import { toastPromise } from "@/lib/notifications/toast";
+import { toastPromise, toastError } from "@/lib/notifications/toast";
 
 function RegistrarForm() {
-  const [date, setDate] = useState<Date>();
-  const [open, setOpen] = useState(false);
-
   const today = new Date();
   const fechaActual = [
     today.getFullYear(),
@@ -52,7 +32,7 @@ function RegistrarForm() {
     estado: "pagado",
   });
 
-  const estados = ["pagado", "pendiente", "vencido"];
+  const estados = ["Pagado", "Pendiente", "Vencido"];
 
   const [newRecibo, setNewRecibo] = useState<PaymentInputForm>(empty());
   const [errors, setErrors] = useState<
@@ -73,7 +53,7 @@ function RegistrarForm() {
 
         return;
       }
-
+console.log(result.data)
       toastPromise(await createMutation.mutateAsync(result.data), {
         loading: "Guardando...",
         error: "No se pudo guardar",
@@ -82,7 +62,7 @@ function RegistrarForm() {
 
       setNewRecibo(empty());
     } catch (error) {
-      console.error(`No se pudo guardar el registro: ${error}`);
+      toastError();
     }
   };
 
@@ -123,7 +103,7 @@ function RegistrarForm() {
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {/* Concepto */}
-            <div className="space-y-2">
+            <div className="space-y-1">
               <label
                 className="text-sm font-medium text-foreground"
                 htmlFor="tipo"
@@ -137,7 +117,9 @@ function RegistrarForm() {
                 type="text"
                 placeholder="Ej: agua, luz, etc."
                 value={newRecibo.tipo}
-                onChange={(e) => handleChange("tipo", e.currentTarget.value)}
+                onChange={(e) => {
+                  handleChange("tipo", e.currentTarget.value);
+                }}
               />
 
               <ErrorMessage message={errors.tipo} />
@@ -159,39 +141,6 @@ function RegistrarForm() {
                 value={newRecibo.fecha}
                 onChange={(e) => handleChange("fecha", e.currentTarget.value)}
               />
-
-              {/* <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                  id="fecha"
-                  
-                    variant="outline"
-                    data-empty={!date}
-                    className="w-full h-10 justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
-                  >
-                    <CalendarIcon />
-                    {date ? (
-                      // format(date, "PPP")
-                      date.toLocaleDateString()
-                    ) : (
-                      <span>Seleccione la fecha</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent align="start" side="bottom" className="w-auto p-0">
-                  <Calendar
-                  
-                    mode="single"
-                    captionLayout="dropdown"
-                    selected={date}
-                    onSelect={(date) => {
-                      setDate(date);
-                      handleChange("fecha", date?.toLocaleDateString() ?? "");
-                      setOpen(false);
-                    }}
-                  />
-                </PopoverContent>
-              </Popover> */}
 
               <ErrorMessage message={errors.fecha} />
             </div>
@@ -235,24 +184,21 @@ function RegistrarForm() {
                 Estado
               </label>
 
-              <Select
+              <select
                 value={newRecibo.estado}
-                onValueChange={(value) =>
-                  handleChange("estado", value as PaymentInputForm["estado"])
+                onChange={(e) =>
+                  handleChange(
+                    "estado",
+                    e.currentTarget.value as PaymentInputForm["estado"],
+                  )
                 }
+                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
               >
-                <SelectTrigger className="h-10 w-full" id="estado">
-                  <SelectValue placeholder="Seleccionar estado" />
-                </SelectTrigger>
-
-                <SelectContent>
-                  {estados.map((estado) => (
-                    <SelectItem key={estado} value={estado}>
-                      {estado.charAt(0).toUpperCase() + estado.slice(1)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                
+                <option value="pagado">Pagado</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="vencido">Vencido</option>
+              </select>
 
               <ErrorMessage message={errors.estado} />
             </div>

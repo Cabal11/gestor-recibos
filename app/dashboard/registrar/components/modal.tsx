@@ -28,13 +28,8 @@ import { useUpdatePagos } from "@/hooks/pagos/usePago";
 
 import { NumericFormat } from "react-number-format";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
+import { toastError } from "@/lib/notifications/toast";
 
 interface PagoModal {
   pago: UpdatePago;
@@ -100,6 +95,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
         return;
       }
       //Enviar al server
+      
       toast.promise(
         async () => {
           await updateMutation.mutateAsync(result.data);
@@ -114,8 +110,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
         },
       );
     } catch (error) {
-      console.error(error);
-      //
+      toastError()
     }
   };
 
@@ -132,7 +127,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
           {/* Encabezado */}
           <DialogHeader className="p-6 pb-5 space-y-2">
             <DialogTitle className="text-lg font-semibold tracking-tight">
-              Actualizar datos
+              Actualizar registro
             </DialogTitle>
 
             <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
@@ -226,24 +221,22 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
                 Estado
               </Label>
 
-              <Select
+              <select
+                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
                 value={formData.estado}
-                onValueChange={(value) =>
-                  handleChange("estado", value as PaymentInputForm["estado"])
+                onChange={(e) =>
+                  handleChange(
+                    "estado",
+                    e.currentTarget.value as PaymentInputForm["estado"],
+                  )
                 }
               >
-                <SelectTrigger className="h-10 w-full bg-background">
-                  <SelectValue placeholder="Seleccionar estado" />
-                </SelectTrigger>
-
-                <SelectContent>
-                  {estados.map((estado) => (
-                    <SelectItem key={estado} value={estado}>
-                      {estado.charAt(0).toUpperCase() + estado.slice(1)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                {estados.map((estado, id) => (
+                  <option key={id} value={estado}>
+                    {estado}
+                  </option>
+                ))}
+              </select>
 
               <ErrorMessage message={error.estado} />
             </Field>

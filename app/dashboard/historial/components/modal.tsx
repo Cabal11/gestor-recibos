@@ -12,23 +12,20 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ErrorMessage from "../../components/error-message";
-import { Payment } from "@/types/payment"
-import { pagoInputSchema, PaymentInputForm, UpdatePago, updatePagoSchema } from "@/shared/pago.schema";
+import { Payment } from "@/types/payment";
+import {
+  PaymentInputForm,
+  UpdatePago,
+  updatePagoSchema,
+} from "@/shared/pago.schema";
 import { useUpdatePagos } from "@/hooks/pagos/usePago";
-import { toast } from "sonner";
+
 import { toastPromise } from "@/lib/notifications/toast";
+import { Loader2, Save } from "lucide-react";
 
 interface EditRecibo {
   payment: UpdatePago;
@@ -40,9 +37,8 @@ interface EditRecibo {
 const estados = ["pagado", "pendiente", "vencido"];
 
 export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
-  
-  const updateMutation = useUpdatePagos()
-  
+  const updateMutation = useUpdatePagos();
+
   const [formData, setFormData] = useState<UpdatePago>({
     id: payment.id,
     tipo: payment.tipo,
@@ -66,8 +62,6 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
-      
-
       setError({});
     }
     onOpenChange(nextOpen);
@@ -78,10 +72,8 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
 
     // onSave: (updatedPayment: Payment) => void,
   ) => {
-    
-
     const updatedPayment: UpdatePago = {
-      id: payment.id ,
+      id: payment.id,
       tipo: formData.tipo,
       fecha: formData.fecha,
       monto: formData.monto,
@@ -101,34 +93,47 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
       return;
     }
 
-    toastPromise(await updateMutation.mutateAsync(result.data),
-  {loading: "Actualizando...",
-  success: "Actualizado correctamente",
-error: "No se pudo actualizar"})
-
+    toastPromise(await updateMutation.mutateAsync(result.data), {
+      loading: "Actualizando...",
+      error: "No se pudo actualizar",
+      success: () => {
+        handleOpenChange(false);
+        return "Actualizado correctamente";
+      },
+    });
   };
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="sm:max-w-sm p-0 gap-0 overflow-hidden bg-card text-card-foreground">
         <form
+          className="flex flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             handleSave(payment);
           }}
         >
-          <DialogHeader>
-            <DialogTitle>Editar recibo</DialogTitle>
-            <DialogDescription>
+          <DialogHeader className="p-6 pb-5 space-y-2">
+            <DialogTitle className="text-lg font-semibold tracking-tight">
+              Actualizar registro
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
               Realiza los cambios necesarios en el recibo y haz clic en guardar
               cuando hayas terminado.
             </DialogDescription>
           </DialogHeader>
-          <FieldGroup>
+
+          <FieldGroup className="px-6 pb-6 gap-5">
             {/* Tipo de recibo */}
             <Field>
-              <Label htmlFor="tipo-1">Tipo</Label>
+              <Label
+                className="text-sm font-medium text-foreground"
+                htmlFor="tipo-1"
+              >
+                Tipo
+              </Label>
               <Input
+                className="w-full h-10 bg-background"
                 id="tipo-1"
                 name="tipo"
                 value={formData.tipo}
@@ -141,8 +146,14 @@ error: "No se pudo actualizar"})
             </Field>
             {/* Fecha del recibo */}
             <Field>
-              <Label htmlFor="fecha-1">Fecha</Label>
+              <Label
+                className="text-sm font-medium text-foreground"
+                htmlFor="fecha-1"
+              >
+                Fecha
+              </Label>
               <Input
+                className="w-full h-10 bg-background"
                 id="fecha-1"
                 name="fecha"
                 type="date"
@@ -156,9 +167,14 @@ error: "No se pudo actualizar"})
             </Field>
             {/* Campo para el monto */}
             <Field>
-              <Label htmlFor="monto-1">Monto</Label>
+              <Label
+                className="text-sm font-medium text-foreground"
+                htmlFor="monto-1"
+              >
+                Monto
+              </Label>
               <NumericFormat
-                className="shadow appearance-none border rounded max-w-80 min-w-60 py-2 px-6 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="w-full h-10 bg-background tabular-nums"
                 id="monto"
                 name="monto"
                 prefix="₡"
@@ -179,33 +195,55 @@ error: "No se pudo actualizar"})
             {/* Estado del recibo */}
             <Field>
               <FieldLabel htmlFor="estado-1">Estado</FieldLabel>
-              <Select
-                name="estado"
+              <select
+                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
                 value={formData.estado}
-                onValueChange={(value) => handleChange("estado", value)}
+                onChange={(e) =>
+                  handleChange(
+                    "estado",
+                    e.currentTarget.value as PaymentInputForm["estado"],
+                  )
+                }
               >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {estados.map((item) => (
-                      <SelectItem key={item} value={item}>
-                        {item}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                {estados.map((estado, id) => (
+                  <option key={id} value={estado}>
+                    {estado}
+                  </option>
+                ))}
+              </select>
               {/* Mensaje de error */}
               <ErrorMessage message={error.estado} />
             </Field>
           </FieldGroup>
-          <DialogFooter>
+          <DialogFooter className="border-t border-border bg-muted/30 px-6 py-5 space-y-3 flex-row justify-end gap-3">
             <DialogClose asChild>
-              <Button variant="outline">Cancelar</Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1 sm:flex-none"
+              >
+                Cancelar
+              </Button>
             </DialogClose>
-            <Button type="submit">Guardar cambios</Button>
+
+            <Button
+              disabled={updateMutation.isPending}
+              type="submit"
+              variant="default"
+              className="flex-1 sm:flex-none min-w-32"
+            >
+              <span className="inline-flex items-center gap-2">
+                {updateMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+
+                <span>
+                  {updateMutation.isPending ? "Actualizando..." : "Actualizar"}
+                </span>
+              </span>
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
