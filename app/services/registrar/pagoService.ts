@@ -1,6 +1,6 @@
 "use server";
 
-import { PaymentInputForm, UpdatePago } from "@/shared/pago.schema";
+import { PaymentInputForm, UpdatePago } from "@/types/pago.schema";
 import { API_URL } from "@/lib/api";
 
 //Guardar pago

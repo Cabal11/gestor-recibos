@@ -1,5 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table";
-import { ContratoUpdate } from "@/shared/contrato.schema";
+import { ContratoUpdate } from "@/types/contrato.schema";
 
 import { Button } from "@/components/ui/button";
 import {

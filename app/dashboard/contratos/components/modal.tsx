@@ -23,7 +23,7 @@ import {
   ContratoInputForm,
   ContratoUpdate,
   contratoUpdateSchema,
-} from "@/shared/contrato.schema";
+} from "@/types/contrato.schema";
 
 import { useUpdateContrato } from "@/hooks/contratos/useContrato";
 

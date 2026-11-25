@@ -21,7 +21,7 @@ import {
   PaymentInputForm,
   UpdatePago,
   updatePagoSchema,
-} from "@/shared/pago.schema";
+} from "@/types/pago.schema";
 import { useUpdatePagos } from "@/hooks/pagos/usePago";
 
 import { toastPromise } from "@/lib/notifications/toast";
@@ -219,7 +219,7 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
               <ErrorMessage message={error.estado} />
             </Field>
           </FieldGroup>
-          
+
           <DialogFooter className="border-t border-border bg-muted/30 px-6 py-5 space-y-3 flex-row justify-end gap-3">
             <DialogClose asChild>
               <Button

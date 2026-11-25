@@ -18,7 +18,7 @@ import { EditModal } from "./components/modal";
 
 import { toastPromise } from "@/lib/notifications/toast";
 import { useDeletePagos, useGetPagos } from "@/hooks/pagos/usePago";
-import { UpdatePago } from "@/shared/pago.schema";
+import { UpdatePago } from "@/types/pago.schema";
 
 function HistorialPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);

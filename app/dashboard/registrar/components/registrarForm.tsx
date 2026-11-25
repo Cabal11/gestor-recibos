@@ -10,7 +10,7 @@ import ErrorMessage from "../../components/error-message";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-import { PaymentInputForm, pagoInputSchema } from "@/shared/pago.schema";
+import { PaymentInputForm, pagoInputSchema } from "@/types/pago.schema";
 
 import { useCreatePagos } from "@/hooks/pagos/usePago";
 import { toastPromise, toastError } from "@/lib/notifications/toast";
@@ -54,7 +54,7 @@ function RegistrarForm() {
 
         return;
       }
-console.log(result.data)
+      console.log(result.data);
       toastPromise(await createMutation.mutateAsync(result.data), {
         loading: "Guardando...",
         error: "No se pudo guardar",
@@ -189,7 +189,7 @@ console.log(result.data)
               </label>
 
               <select
-              aria-invalid={!!errors.estado}
+                aria-invalid={!!errors.estado}
                 value={newRecibo.estado}
                 onChange={(e) =>
                   handleChange(
@@ -199,7 +199,6 @@ console.log(result.data)
                 }
                 className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
               >
-                
                 <option value="pagado">Pagado</option>
                 <option value="pendiente">Pendiente</option>
                 <option value="vencido">Vencido</option>

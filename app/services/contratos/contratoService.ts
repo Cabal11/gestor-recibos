@@ -1,6 +1,6 @@
 "use server";
 
-import { ContratoInputForm, ContratoUpdate} from "@/shared/contrato.schema"
+import { ContratoInputForm, ContratoUpdate } from "@/types/contrato.schema";
 import { API_URL } from "@/lib/api";
 
 //Los mensajes de error controlados del backend
@@ -34,13 +34,12 @@ export async function getContrato(id: number) {
       },
     });
     if (!respuesta.ok) {
-      
       throw new Error(`No se obtuvieron los datos: ${respuesta.status}`);
     }
 
     return respuesta.json();
   } catch (error) {
-    console.error(error)
+    console.error(error);
     if (error instanceof TypeError) {
       throw new Error("Problemas al conectar con el servidor");
     }

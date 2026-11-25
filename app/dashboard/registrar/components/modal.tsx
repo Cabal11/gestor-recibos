@@ -22,12 +22,11 @@ import {
   PaymentInputForm,
   updatePagoSchema,
   UpdatePago,
-} from "@/shared/pago.schema";
+} from "@/types/pago.schema";
 
 import { useUpdatePagos } from "@/hooks/pagos/usePago";
 
 import { NumericFormat } from "react-number-format";
-
 
 import { toastError } from "@/lib/notifications/toast";
 
@@ -95,7 +94,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
         return;
       }
       //Enviar al server
-      
+
       toast.promise(
         async () => {
           await updateMutation.mutateAsync(result.data);
@@ -110,7 +109,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
         },
       );
     } catch (error) {
-      toastError()
+      toastError();
     }
   };
 

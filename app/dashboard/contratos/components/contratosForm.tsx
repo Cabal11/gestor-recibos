@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import {
   ContratoInputForm,
   contratoInputSchema,
-} from "@/shared/contrato.schema";
+} from "@/types/contrato.schema";
 import ErrorMessage from "../../components/error-message";
 
 import { useCreateContrato } from "@/hooks/contratos/useContrato";

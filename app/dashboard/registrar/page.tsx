@@ -11,8 +11,6 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-
-
 import { columnsRegistrar } from "./components/columns";
 import RegistrarForm from "./components/registrarForm";
 import { DataTable } from "../components/data-table";
@@ -21,10 +19,8 @@ import Link from "next/link";
 import { useDeletePagos, useGetPagos } from "@/hooks/pagos/usePago";
 import { EditModal } from "./components/modal";
 import { toast } from "sonner";
-import { UpdatePago } from "@/shared/pago.schema";
+import { UpdatePago } from "@/types/pago.schema";
 import { useState } from "react";
-
-
 
 function RegistrarPage() {
   //mutation
@@ -41,20 +37,20 @@ function RegistrarPage() {
 
   const handleDelete = (id: number) => {
     try {
-      toast.promise(async () => {
-         await deletePago.mutateAsync(id)
-       
-      }, {
-        loading: "Eliminando...",
-        error: "No se pudo eliminar",
-        success: "Eliminado correctamente",
-      });
+      toast.promise(
+        async () => {
+          await deletePago.mutateAsync(id);
+        },
+        {
+          loading: "Eliminando...",
+          error: "No se pudo eliminar",
+          success: "Eliminado correctamente",
+        },
+      );
     } catch (error) {
       console.error(error);
     }
   };
-
-  
 
   return (
     <>

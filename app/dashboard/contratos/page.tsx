@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 
-import { ContratoUpdate } from "@/shared/contrato.schema";
+import { ContratoUpdate } from "@/types/contrato.schema";
 
 import { toast } from "sonner";
 import {

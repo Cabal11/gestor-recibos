@@ -1,5 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table";
-import { UpdatePago } from "@/shared/pago.schema";
+import { UpdatePago } from "@/types/pago.schema";
 import {
   DropdownMenu,
   DropdownMenuContent,
