@@ -25,7 +25,6 @@ import {
   contratoUpdateSchema,
 } from "@/shared/contrato.schema";
 
-
 import { useUpdateContrato } from "@/hooks/contratos/useContrato";
 
 interface EditContrato {
@@ -36,8 +35,8 @@ interface EditContrato {
 
 export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
   //Llamar mutation para actualizar y queryclient
-  
-  const updateMutation = useUpdateContrato()
+
+  const updateMutation = useUpdateContrato();
 
   const [formData, setFormData] = useState<ContratoInputForm>({
     tipo: contrato.tipo,
@@ -90,11 +89,13 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
         },
         {
           loading: "Actualizando....",
-          success: "Actualizado correctamente",
+          success: () => {
+            onOpenChange(false);
+            return "Actualizado correctamente";
+          },
           error: "No se pudo actualizar",
         },
       );
-      
     } catch (error) {
       console.error(error);
       toast.error("No se pudo actualizar la información", {
@@ -105,27 +106,38 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="sm:max-w-sm p-0 gap-0 overflow-hidden bg-card text-card-foreground">
         <form
+          className="flex flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             handleSave();
           }}
         >
-          <DialogHeader>
-            <DialogTitle>Actualizar datos</DialogTitle>
-            <DialogDescription>
+          <DialogHeader className="p-6 pb-5 space-y-2">
+            <DialogTitle className="text-lg font-semibold tracking-tight">
+              Actualizar datos
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
               Realiza los cambios necesarios en el formulario y haz clic en
               guardar cuando hayas terminado.
             </DialogDescription>
           </DialogHeader>
-          <FieldGroup>
+
+          <FieldGroup className="px-6 pb-6 gap-5">
             {/* Tipo de servicio o contrato */}
             <Field>
-              <Label htmlFor="tipo-1">Tipo</Label>
+              <Label
+                className="text-sm font-medium text-foreground"
+                htmlFor="tipo-1"
+              >
+                Tipo
+              </Label>
               <Input
+                className="w-full h-10 bg-background"
                 id="tipo-1"
                 name="tipo"
+                aria-invalid={!!error.tipo}
                 value={formData.tipo}
                 onChange={(event) =>
                   handleChange("tipo", event.currentTarget.value)
@@ -136,30 +148,36 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
 
             {/* Numero del servicio o contrato */}
             <Field>
-              <Label htmlFor="numero-1">Numero</Label>
+              <Label
+                className="text-sm font-medium text-foreground"
+                htmlFor="numero-1"
+              >
+                Numero
+              </Label>
               <Input
+                className="w-full h-10 bg-background"
                 id="numero"
                 name="numero"
                 type="text"
+                aria-invalid={!!error.numero}
                 value={formData.numero}
                 onChange={(e) => handleChange("numero", e.currentTarget.value)}
               />
               <ErrorMessage message={error.numero} />
             </Field>
           </FieldGroup>
-          <DialogFooter className="flex-row justify-end gap-2">
+
+          <DialogFooter className="border-t border-border bg-muted/30 px-6 py-5 space-y-3 flex-row justify-end gap-3">
             <DialogClose asChild>
-              <Button variant="outline">Cancelar</Button>
+              <Button className="flex-1 sm:flex-none" variant="outline">
+                Cancelar
+              </Button>
             </DialogClose>
 
             <Button
               disabled={updateMutation.isPending}
               type="submit"
-              className="bg-green-600 text-white shadow-sm
-      transition-all duration-200
-      hover:bg-green-700 hover:shadow-md
-      active:scale-[0.98]
-      disabled:cursor-not-allowed disabled:opacity-70"
+              className="flex-1 sm:flex-none min-w-32"
             >
               <span className="inline-flex items-center gap-2">
                 {updateMutation.isPending ? (

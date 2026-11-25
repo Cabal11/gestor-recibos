@@ -137,6 +137,7 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
                 id="tipo-1"
                 name="tipo"
                 value={formData.tipo}
+                aria-invalid={!!error.tipo}
                 onChange={(event) =>
                   handleChange("tipo", event.currentTarget.value)
                 }
@@ -158,6 +159,7 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
                 name="fecha"
                 type="date"
                 value={formData.fecha}
+                aria-invalid={!!error.fecha}
                 onChange={(event) =>
                   handleChange("fecha", event.currentTarget.value)
                 }
@@ -184,6 +186,7 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
                 placeholder="₡ 0,00"
                 min="0"
                 step="0.01"
+                aria-invalid={!!error.monto}
                 value={formData.monto ?? 0}
                 onValueChange={(values) => {
                   handleChange("monto", values.floatValue);
@@ -197,6 +200,7 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
               <FieldLabel htmlFor="estado-1">Estado</FieldLabel>
               <select
                 className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                aria-invalid={!!error.estado}
                 value={formData.estado}
                 onChange={(e) =>
                   handleChange(
@@ -215,6 +219,7 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
               <ErrorMessage message={error.estado} />
             </Field>
           </FieldGroup>
+          
           <DialogFooter className="border-t border-border bg-muted/30 px-6 py-5 space-y-3 flex-row justify-end gap-3">
             <DialogClose asChild>
               <Button

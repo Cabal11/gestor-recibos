@@ -14,6 +14,7 @@ import { PaymentInputForm, pagoInputSchema } from "@/shared/pago.schema";
 
 import { useCreatePagos } from "@/hooks/pagos/usePago";
 import { toastPromise, toastError } from "@/lib/notifications/toast";
+import { error } from "console";
 
 function RegistrarForm() {
   const today = new Date();
@@ -117,6 +118,7 @@ console.log(result.data)
                 type="text"
                 placeholder="Ej: agua, luz, etc."
                 value={newRecibo.tipo}
+                aria-invalid={!!errors.tipo}
                 onChange={(e) => {
                   handleChange("tipo", e.currentTarget.value);
                 }}
@@ -138,6 +140,7 @@ console.log(result.data)
                 className="h-10 w-full"
                 id="fecha"
                 type="date"
+                aria-invalid={!!errors.fecha}
                 value={newRecibo.fecha}
                 onChange={(e) => handleChange("fecha", e.currentTarget.value)}
               />
@@ -166,6 +169,7 @@ console.log(result.data)
                 fixedDecimalScale
                 decimalScale={2}
                 placeholder="0"
+                aria-invalid={!!errors.monto}
                 value={Number.isNaN(newRecibo.monto) ? "" : newRecibo.monto}
                 onValueChange={(values) => {
                   handleChange("monto", values.floatValue ?? NaN);
@@ -185,6 +189,7 @@ console.log(result.data)
               </label>
 
               <select
+              aria-invalid={!!errors.estado}
                 value={newRecibo.estado}
                 onChange={(e) =>
                   handleChange(

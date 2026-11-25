@@ -86,24 +86,21 @@ function ContratosPage() {
       </header>
 
       <ContratosForm />
+      {/* Modal componente para editar */}
+      {selectedContrato && (
+        <EditModal
+          key={selectedContrato.id}
+          open={modalOpen}
+          onOpenChange={setModalOpen}
+          contrato={selectedContrato}
+        />
+      )}
 
-      <section className="bg-gray-100 sm:w-sm lg:w-lg mx-auto rounded-xl p-4 mt-10">
-        <label className="block text-gray-700 text-sm font-bold mb-2">
-          Categorías registradas
-        </label>
-
-        {/* Modal componente para editar */}
-        {selectedContrato && (
-          <EditModal
-            key={selectedContrato.id}
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            contrato={selectedContrato}
-          />
-        )}
+      <section className="sm:w-sm lg:w-lg mx-auto rounded-xl border border-border bg-card text-card-foreground p-4 mt-10">
+        <h2 className="block text-lg">Categorías registradas</h2>
 
         {/* Tabla de contratos */}
-        <div className="container mx-auto py-6">
+        <div className="w-full py-6">
           {isPending ? (
             "Cargando...."
           ) : (

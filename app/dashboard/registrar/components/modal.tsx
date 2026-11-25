@@ -150,6 +150,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
                 className="h-10 w-full bg-background"
                 id="tipo-1"
                 name="tipo"
+                aria-invalid={!!error.tipo}
                 value={formData.tipo}
                 onChange={(event) =>
                   handleChange("tipo", event.currentTarget.value)
@@ -172,6 +173,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
                 className="h-10 w-full bg-background"
                 id="fecha"
                 type="date"
+                aria-invalid={!!error.fecha}
                 value={formData.fecha}
                 onChange={(e) => handleChange("fecha", e.currentTarget.value)}
               />
@@ -200,6 +202,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
                 fixedDecimalScale
                 decimalScale={2}
                 placeholder="0"
+                aria-invalid={!!error.monto}
                 value={formData.monto}
                 onValueChange={(values) => {
                   setFormData((prev) => ({
@@ -223,6 +226,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
 
               <select
                 className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                aria-invalid={!!error.estado}
                 value={formData.estado}
                 onChange={(e) =>
                   handleChange(

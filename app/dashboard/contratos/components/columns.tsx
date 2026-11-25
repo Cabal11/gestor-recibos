@@ -76,7 +76,7 @@ export const columnsContrato = (
                 <DropdownMenuItem
                   onSelect={(e) => e.preventDefault()}
                   className="cursor-pointer text-red-600
-    focus:bg-red-50 focus:text-red-700
+    focus:bg-destructive focus:text-red-700
     dark:focus:bg-red-950/40 dark:focus:text-red-400"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
@@ -101,7 +101,7 @@ export const columnsContrato = (
 
                   <AlertDialogAction
                     onClick={() => onDelete(contrato.id)}
-                    className="bg-red-600 text-white hover:bg-red-700"
+                    className="bg-destructive text-white hover:bg-red-700"
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
                     Eliminar
