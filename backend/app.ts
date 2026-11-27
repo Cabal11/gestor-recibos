@@ -2,11 +2,15 @@ import express from "express";
 import type { Request, Response } from "express";
 import { apiReference } from "@scalar/express-api-reference";
 import { errorHandler } from "./src/middleware/errorHandler.ts";
+import { toNodeHandler } from "better-auth/node"
+import { auth } from "./src/utils/auth.ts";
 
 import pagosRoutes from "./src/routes/pago.route.ts";
 import contratosRoutes from "./src/routes/contrato.route.ts";
 
 const app = express();
+
+app.all("/api/auth/{*any}", toNodeHandler(auth))
 
 app.use(express.json());
 // app.use("/api/users")
