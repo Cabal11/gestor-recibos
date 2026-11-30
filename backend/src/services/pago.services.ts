@@ -11,8 +11,9 @@ const pagosSelect = {
 };
 
 //------------Obtener todos los pagos-----------
-export async function getAllPago() {
+export async function getAllPago(userId: string) {
   return prisma.pago.findMany({
+    where: {userId: userId},
     select: pagosSelect,
     take: 50,
     orderBy: { id: "desc" },
@@ -50,11 +51,11 @@ export async function createPago(dataPago: Prisma.PagoCreateInput) {
 }
 
 // ---------- UPDATE ----------
-export async function updatePago(id: number, dataPago: Prisma.PagoUpdateInput) {
+export async function updatePago(id: number, userId:string, dataPago: Prisma.PagoUpdateInput) {
   // Directo con update, sin consultar antes.
   // Si el id no existe, Prisma lanza el error P2025.
   try {
-    return await prisma.pago.update({ where: { id }, data: dataPago, select: pagosSelect });
+    return await prisma.pago.update({ where: { id: id, userId: userId }, data: dataPago, select: pagosSelect });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -67,10 +68,10 @@ export async function updatePago(id: number, dataPago: Prisma.PagoUpdateInput) {
 }
 
 // ---------- DELETE ----------
-export async function deletePago(id: number) {
+export async function deletePago(id: number, userId: string) {
   // Si el id no existe, Prisma lanza P2025
   try {
-    return await prisma.pago.delete({ where: { id } });
+    return await prisma.pago.delete({ where: { id: id, userId: userId } });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

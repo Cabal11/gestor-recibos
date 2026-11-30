@@ -3,7 +3,8 @@ import * as pagoService from "../services/pago.services.ts";
 
 //-----------Obtener todos los datos----------------
 export const getPagos = async (req: Request, res: Response) => {
-  const data = await pagoService.getAllPago();
+  const userID = req.user!.id
+  const data = await pagoService.getAllPago(userID);
   res.status(200).json(data);
 };
 
@@ -16,7 +17,8 @@ export const getPago = async (req: Request, res: Response) => {
 
 //-----------------Crear nuevo pago-----------------
 export const crearPago = async (req: Request, res: Response) => {
- await pagoService.createPago(req.body);
+  const userID = req.user!.id;
+ await pagoService.createPago({...req.body, userId: userID});
 
   res.status(201).send({ message: "Guardado correctamente", });
 };
@@ -24,7 +26,8 @@ export const crearPago = async (req: Request, res: Response) => {
 //------------------Editar pago----------------------
 export const editarPago = async (req: Request, res: Response) => {
   // Update pago at database
-  const update = await pagoService.updatePago(Number(req.params.id), req.body);
+  const userID = req.user!.id;
+  const update = await pagoService.updatePago(Number(req.params.id), userID, req.body);
 
   res.status(200).send({
     message: "Actualizado correctamente",
@@ -35,6 +38,7 @@ export const editarPago = async (req: Request, res: Response) => {
 // Eliminar pago
 export const eliminarPagos = async (req: Request, res: Response) => {
   // Delete pago
-  await pagoService.deletePago(Number(req.params.id));
+  const userID = req.user!.id;
+  await pagoService.deletePago(Number(req.params.id), userID);
   res.status(204).send();
 };

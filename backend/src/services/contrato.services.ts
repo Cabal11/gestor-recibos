@@ -9,8 +9,9 @@ const contratoSelect = {
 }
 
 //----------------Obtener todos los contratos--------------
-export async function getAllContratos() {
+export async function getAllContratos(userID: string) {
   return prisma.contrato.findMany({
+    where: {userId: userID},
     select: contratoSelect,
     take: 50,
     orderBy: { id: "desc" },
@@ -52,11 +53,11 @@ export async function createContrato(dataContrato: Prisma.ContratoCreateInput) {
 
 //-------------------Editar contrato--------------------
 export async function updateContrato(
-  id: number,
+  id: number, userID: string,
   data: Prisma.ContratoUpdateInput,
 ) {
   try {
-    return await prisma.contrato.update({ where: { id }, data, select: contratoSelect });
+    return await prisma.contrato.update({ where: { id: id, userId: userID }, data, select: contratoSelect });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -69,9 +70,9 @@ export async function updateContrato(
 }
 
 //---------------Eliminar contrato-----------------
-export async function deleteContrato(id: number) {
+export async function deleteContrato(id: number, userID: string) {
   try {
-    return await prisma.contrato.delete({ where: { id }});
+    return await prisma.contrato.deleteMany({ where: { id: id, userId: userID }});
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

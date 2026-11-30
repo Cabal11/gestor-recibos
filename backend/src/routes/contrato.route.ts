@@ -5,28 +5,31 @@ import {
   contratoSchema,
   contratoIdSchema,
 } from "../validators/contrato.validator.ts";
+import { authMiddleware } from "../middleware/authMiddleware.ts";
 const router = express.Router();
 
 //GET
-router.get("/contratos", contratoController.obtenerContratos);
+router.get("/contratos", authMiddleware, contratoController.obtenerContratos);
 //GET ID
-router.get("/contratos/:id", contratoController.obtenerContrato)
+router.get("/contratos/:id", authMiddleware, contratoController.obtenerContrato)
 //POST
 router.post(
   "/contratos",
+  authMiddleware,
   validate(contratoSchema, "body"),
   contratoController.crearContrato,
 );
 //PUT
 router.put(
   "/contratos/:id",
+  authMiddleware,
   validate(contratoIdSchema, "params"),
   validate(contratoSchema, "body"),
   contratoController.editarContrato,
 );
 //DELETE
 router.delete(
-  "/contratos/:id",
+  "/contratos/:id", authMiddleware,
   validate(contratoIdSchema, "params"),
   contratoController.eliminarContrato,
 );

@@ -3,8 +3,9 @@ import * as contratoService from "../services/contrato.services.ts";
 
 //-------------Obtener todos los registros-------------------
 export const obtenerContratos = async (req: Request, res: Response) => {
+  const userID = req.user!.id;
   // Consultar lista de contratos
-  const listContratos = await contratoService.getAllContratos();
+  const listContratos = await contratoService.getAllContratos(userID);
 
   res.status(200).json(listContratos);
 };
@@ -19,15 +20,21 @@ export const obtenerContrato = async (req: Request, res: Response) => {
 
 //--------------------Crear nuevo registro-----------------------
 export const crearContrato = async (req: Request, res: Response) => {
-  const data = await contratoService.createContrato(req.body);
+  const userID = req.user!.id;
+  const data = await contratoService.createContrato({
+    ...req.body,
+    userId: userID,
+  });
   res.status(201).json(data);
 };
 
 //---------------------Editar contrato------------------------------
 export const editarContrato = async (req: Request, res: Response) => {
   //Validar que exista y actualizar
+  const userID = req.user!.id;
   const data = await contratoService.updateContrato(
     Number(req.params.id),
+    userID,
     req.body,
   );
 
@@ -40,7 +47,8 @@ export const editarContrato = async (req: Request, res: Response) => {
 //-----------------------Eliminar registro------------------------
 export const eliminarContrato = async (req: Request, res: Response) => {
   // Validar el ID y eliminarlo
-  await contratoService.deleteContrato(Number(req.params.id));
+  const userID = req.user!.id;
+  await contratoService.deleteContrato(Number(req.params.id), userID);
 
   res.status(204).send();
 };
