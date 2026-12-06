@@ -1,15 +1,7 @@
-import { Button } from "@/components/ui/button";
-import Link from "next/dist/client/link";
-import React from "react";
+import { redirect } from 'next/navigation'
 
-function WelcomePage() {
-  return (
-    <div>
-      <Button className="cursor:pointer">
-        <Link href="/dashboard">Dashboard</Link>
-      </Button>
-    </div>
-  );
+function page() {
+  redirect("/login")
 }
 
-export default WelcomePage;
+export default page

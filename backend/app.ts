@@ -9,15 +9,20 @@ import { auth } from "./src/utils/auth.ts";
 
 import pagosRoutes from "./src/routes/pago.route.ts";
 import contratosRoutes from "./src/routes/contrato.route.ts";
+import {session} from "./src/controllers/session.controller.ts"
 
 const app = express();
 
 app.use(cors(corsOptions))
 
-app.all("/api/auth/{*any}", toNodeHandler(auth))
+//Better auth
+app.all("/api/auth/*splat", toNodeHandler(auth))
 
+//Middlewares
 app.use(express.json());
-// app.use("/api/users")
+
+//Rutas
+app.get("/api/session", session);
 app.use("/api", pagosRoutes);
 app.use("/api", contratosRoutes);
 app.use(errorHandler)
@@ -25,6 +30,7 @@ app.use(errorHandler)
 app.get("/", (req: Request, res: Response) => {
   res.json({message: "Hola mundo "});
 });
+
 
 app.get("/swagger-output.json", (req, res) => {
   res.sendFile("swagger-output.json", { root: process.cwd() });
