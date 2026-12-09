@@ -11,12 +11,12 @@ model Contrato {
   id        Int      @id @default(autoincrement())
   tipo      String
   numero    String
-  userId String @unique
+  userId String 
   user User @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([tipo, numero])
+  @@index([userId])
   @@map("contrato")
 }
 
@@ -26,12 +26,12 @@ model Pago {
   fecha     String
   monto     Decimal  @db.Decimal(10, 2)
   estado    String   @default("pendiente")
-  userId String @unique
+  userId String 
   user User @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([tipo, fecha, monto])
+  @@index([userId])
   @@map("pago")
 }
 

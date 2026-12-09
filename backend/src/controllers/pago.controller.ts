@@ -18,6 +18,7 @@ export const getPago = async (req: Request, res: Response) => {
 //-----------------Crear nuevo pago-----------------
 export const crearPago = async (req: Request, res: Response) => {
   const userID = req.user!.id;
+  console.log("body create: ", req.body)
  await pagoService.createPago({...req.body, userId: userID});
 
   res.status(201).send({ message: "Guardado correctamente", });
@@ -35,10 +36,18 @@ export const editarPago = async (req: Request, res: Response) => {
   });
 };
 
-// Eliminar pago
+//-----------Eliminar pago--------------------
 export const eliminarPagos = async (req: Request, res: Response) => {
   // Delete pago
   const userID = req.user!.id;
   await pagoService.deletePago(Number(req.params.id), userID);
   res.status(204).send();
 };
+
+
+//----------Cantidad total mes actual y pasado---------------
+export const montoTotalMeses = async (req: Request, res: Response) => {
+  const userID = req.user!.id;
+  const data = await pagoService.monthAll(userID);
+  res.status(200).send(data)
+}

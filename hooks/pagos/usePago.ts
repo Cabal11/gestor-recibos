@@ -3,13 +3,22 @@ import {
   deletePagos,
   getAllPagos,
   updatePagos,
+  totalMontoMeses,
 } from "@/app/services/registrar/pagoService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useGetPagos() {
   const useMutationPagos = useQuery({
-    queryKey: ["pagos"],
+    queryKey: ["pagos", "list"],
     queryFn: getAllPagos,
+  });
+  return useMutationPagos;
+}
+
+export function useGetMontoMeses() {
+  const useMutationPagos = useQuery({
+    queryKey: ["pagos", "montoMeses"],
+    queryFn: totalMontoMeses,
   });
   return useMutationPagos;
 }

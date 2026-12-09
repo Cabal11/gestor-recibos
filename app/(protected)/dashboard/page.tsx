@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/components/app-sidebar";
+"use client"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -16,8 +16,21 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useGetMontoMeses } from "@/hooks/pagos/usePago";
+import { Loader2 } from "lucide-react";
 
 export default function DashboardPage() {
+
+  const formatCRC = new Intl.NumberFormat("es-CR", {
+    style: "currency",
+    currency: "CRC",
+  })
+
+  const {data, isLoading } = useGetMontoMeses()
+  const mesPasado = formatCRC.format(data?.totalMesPasado);
+  const mesActual = formatCRC.format(data?.totalMesActual);
+  
+
   return (
     <>
       <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
@@ -45,20 +58,22 @@ export default function DashboardPage() {
           {/* Primer card */}
           <Card className="aspect-video rounded-xl bg-muted/50 text-3xl text-center">
             <CardHeader>
-              <CardTitle className="text-3xl">Junio</CardTitle>
-              <CardDescription className="text-2xl">
-                Total gastado
-              </CardDescription>
+              <CardTitle className="text-3xl">Mes actual</CardTitle>
+              <CardDescription className="text-2xl">Total</CardDescription>
             </CardHeader>
             <CardContent>
-              <p>$1800</p>
+              {isLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <p>{mesActual ?? 0}</p>
+              )}
             </CardContent>
           </Card>
           {/* Segundo card */}
           <Card className="aspect-video rounded-xl bg-muted/50 text-3xl text-center">
             <CardHeader>
               <CardTitle className="text-2xl">Recibos pagados</CardTitle>
-              <CardDescription className="text-2xl">Cantidad</CardDescription>
+              <CardDescription className="text-2xl"></CardDescription>
             </CardHeader>
             <CardContent>
               <p>7</p>
@@ -68,12 +83,14 @@ export default function DashboardPage() {
           <Card className="aspect-video rounded-xl bg-muted/50 text-3xl text-center">
             <CardHeader>
               <CardTitle className="text-2xl">Mes pasado</CardTitle>
-              <CardDescription className="text-2xl">
-                Total gastado
-              </CardDescription>
+              <CardDescription className="text-2xl">Total</CardDescription>
             </CardHeader>
             <CardContent>
-              <p>$4000</p>
+              {isLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <p>{mesPasado ?? 0}</p>
+              )}
             </CardContent>
           </Card>
           {/* <div className="aspect-video rounded-xl bg-muted/50" /> */}

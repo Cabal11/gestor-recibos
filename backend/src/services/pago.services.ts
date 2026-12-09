@@ -13,7 +13,7 @@ const pagosSelect = {
 //------------Obtener todos los pagos-----------
 export async function getAllPago(userId: string) {
   return prisma.pago.findMany({
-    where: {userId: userId},
+    where: { userId: userId },
     select: pagosSelect,
     take: 50,
     orderBy: { id: "desc" },
@@ -51,11 +51,19 @@ export async function createPago(dataPago: Prisma.PagoCreateInput) {
 }
 
 // ---------- UPDATE ----------
-export async function updatePago(id: number, userId:string, dataPago: Prisma.PagoUpdateInput) {
+export async function updatePago(
+  id: number,
+  userId: string,
+  dataPago: Prisma.PagoUpdateInput,
+) {
   // Directo con update, sin consultar antes.
   // Si el id no existe, Prisma lanza el error P2025.
   try {
-    return await prisma.pago.update({ where: { id: id, userId: userId }, data: dataPago, select: pagosSelect });
+    return await prisma.pago.update({
+      where: { id: id, userId: userId },
+      data: dataPago,
+      select: pagosSelect,
+    });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -82,3 +90,53 @@ export async function deletePago(id: number, userId: string) {
     throw error;
   }
 }
+
+//----------TOP 5 recibos mas caros-------------
+
+//--------Monto total del mes pasado-------------
+export async function monthAll(userId: string) {
+  const resultado = await prisma.$queryRaw<
+    {
+      total_mes_actual: unknown;
+      total_mes_pasado: unknown;
+    }[]
+  >`
+  WITH pagos_convertidos AS (
+    SELECT
+      monto,
+      TO_DATE(fecha, 'YYYY-MM-DD') AS fecha_convertida
+    FROM pago
+    WHERE "userId" = ${userId}
+  )
+
+  SELECT
+    COALESCE(
+      SUM(monto) FILTER (
+        WHERE fecha_convertida >= DATE_TRUNC('month', CURRENT_DATE)::date
+          AND fecha_convertida < (
+            DATE_TRUNC('month', CURRENT_DATE)
+            + INTERVAL '1 month'
+          )::date
+      ), 0
+    ) AS total_mes_actual,
+
+    COALESCE(
+      SUM(monto) FILTER (
+        WHERE fecha_convertida >= (
+          DATE_TRUNC('month', CURRENT_DATE)
+          - INTERVAL '1 month'
+        )::date
+          AND fecha_convertida < DATE_TRUNC('month', CURRENT_DATE)::date
+      ), 0
+    ) AS total_mes_pasado
+
+  FROM pagos_convertidos
+`;
+
+  return {
+    totalMesActual: Number(resultado[0].total_mes_actual),
+    totalMesPasado: Number(resultado[0].total_mes_pasado),
+  };
+}
+
+//---------Monto total del mes actual------------

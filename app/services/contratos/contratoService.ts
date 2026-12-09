@@ -14,7 +14,6 @@ export async function getContratos() {
   const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/api/contratos`, {
     method: "GET",
-    
     headers: {
       Accept: "application/json",
       Cookie: cookieStore.toString(),
@@ -23,7 +22,8 @@ export async function getContratos() {
   });
 
   if (!respuesta.ok) {
-    throw Error(`No se obtuvieron los datos ${respuesta.status}`);
+    const error = await respuesta.text();
+    throw Error(`No se obtuvieron los datos: ${error}`);
   }
 
   return respuesta.json();
@@ -56,19 +56,21 @@ export async function getContrato(id: number) {
 // Crear Contrato
 export async function createContrato(contrato: ContratoInputForm) {
   try {
-    
+     const cookieStore = await cookies();
     const respuesta = await fetch(`${API_URL}/api/contratos`, {
       method: "POST",
-      credentials: "include",
       headers: {
+        Accept: "application/json",
         "content-type": "application/json",
+        Cookie: cookieStore.toString(),
       },
       body: JSON.stringify(contrato),
     });
 
-    if (!respuesta.ok) {
-      throw Error(`No se crearon los datos ${respuesta.status}`);
-    }
+   if (!respuesta.ok) {
+     const error = await respuesta.text();
+     throw Error(`No se pudo guardar: ${error}`);
+   }
 
     return respuesta.json();
   } catch (error) {
@@ -78,17 +80,20 @@ export async function createContrato(contrato: ContratoInputForm) {
 
 // Editar Contrato
 export async function editContrato(contrato: ContratoUpdate) {
+   const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/api/contratos/${contrato.id}`, {
     method: "PUT",
-    credentials: "include",
     headers: {
+      Accept: "application/json",
       "content-type": "application/json",
+      Cookie: cookieStore.toString(),
     },
     body: JSON.stringify(contrato),
   });
 
   if (!respuesta.ok) {
-    throw Error("No se editaron los datos");
+    const error = await respuesta.text();
+    throw Error(`No se actualizaron los datos ${error}`);
   }
 
   return respuesta.json();
@@ -96,17 +101,21 @@ export async function editContrato(contrato: ContratoUpdate) {
 
 // Eliminar Contrato
 export async function deleteContrato(id: number) {
+   const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/api/contratos/${id}`, {
     method: "DELETE",
     credentials: "include",
     headers: {
+      Accept: "application/json",
       "content-type": "application/json",
+      Cookie: cookieStore.toString(),
     },
   });
 
-  if (!respuesta.ok) {
-    throw Error("No se eliminaron los datos");
-  }
+   if (!respuesta.ok) {
+     const error = await respuesta.text();
+     throw Error(`No se eliminaron los datos ${error}`);
+   }
 
   return id;
 }

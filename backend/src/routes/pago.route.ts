@@ -7,6 +7,7 @@ import { authMiddleware } from "../middleware/authMiddleware.ts";
 const router = express.Router();
 
 //GET
+router.get("/meses-monto-total", authMiddleware, pagoController.montoTotalMeses)
 router.get("/pagos", authMiddleware, pagoController.getPagos);
 //GET ID
 router.get("/pagos/:id", authMiddleware, pagoController.getPago);
