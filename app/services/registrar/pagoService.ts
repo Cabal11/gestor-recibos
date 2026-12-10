@@ -6,20 +6,20 @@ import { cookies } from "next/headers";
 
 //Guardar pago
 export async function createPago(pago: PaymentInputForm) {
-  const cookieStore = await cookies()
+  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/api/pagos`, {
     method: "POST",
     headers: {
       Accept: "application/json",
       "content-type": "application/json",
-      Cookie: cookieStore.toString()
+      Cookie: cookieStore.toString(),
     },
     body: JSON.stringify(pago),
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text()
-    throw Error(`No se pudo guardar: ${error}`)
+    const error = await respuesta.text();
+    throw Error(`No se pudo guardar: ${error}`);
   }
 
   return await respuesta.json();
@@ -32,13 +32,13 @@ export async function getAllPagos() {
     method: "GET",
     headers: {
       Accept: "application/json",
-      Cookie: cookieStore.toString()
+      Cookie: cookieStore.toString(),
     },
-    cache: "no-store"
+    cache: "no-store",
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text()
+    const error = await respuesta.text();
     throw Error(`No se obtuvieron los datos: ${error}`);
   }
 
@@ -47,7 +47,7 @@ export async function getAllPagos() {
 
 //Editar Pagos
 export async function updatePagos(pago: UpdatePago) {
-   const cookieStore = await cookies();
+  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/api/pagos/${pago.id}`, {
     method: "PUT",
     headers: {
@@ -59,7 +59,7 @@ export async function updatePagos(pago: UpdatePago) {
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text()
+    const error = await respuesta.text();
     throw Error(`No se actualizaron los datos ${error}`);
   }
 
@@ -69,7 +69,7 @@ export async function updatePagos(pago: UpdatePago) {
 // Eliminar Pagos
 
 export async function deletePagos(id: number) {
-   const cookieStore = await cookies();
+  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/api/pagos/${id}`, {
     method: "DELETE",
     headers: {
@@ -87,8 +87,8 @@ export async function deletePagos(id: number) {
   return id;
 }
 
-//Monto total 
-export async function totalMontoMeses(){
+//Monto total
+export async function totalMontoMeses() {
   const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/api/meses-monto-total`, {
     method: "GET",
@@ -102,6 +102,26 @@ export async function totalMontoMeses(){
   if (!respuesta.ok) {
     const error = await respuesta.text();
     throw Error(`No se obtuvieron los datos: ${error}`);
+  }
+
+  return respuesta.json();
+}
+
+//Top recibos
+export async function topRecibosActuales() {
+  const cookieStore = await cookies();
+  const respuesta = await fetch(`${API_URL}/api/top-recibos`, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      Cookie: cookieStore.toString(),
+    },
+    cache: "no-store",
+  });
+
+  if (!respuesta.ok) {
+    const error = await respuesta.text();
+    throw Error(`No se obtuvieron los datos del top: ${error}`);
   }
 
   return respuesta.json();

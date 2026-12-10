@@ -92,8 +92,21 @@ export async function deletePago(id: number, userId: string) {
 }
 
 //----------TOP 5 recibos mas caros-------------
+export async function topRecibosCarosActual(userId: string) {
+  const resultado = await prisma.pago.findMany({
+    where: { userId: userId },
+    select: { tipo: true, monto: true },
+    take: 5,
+    orderBy: { monto: "desc" },
+  });
 
-//--------Monto total del mes pasado-------------
+  if (resultado.length === 0) {
+    return 0;
+  }
+  return resultado;
+}
+
+//--------Monto total del mes pasado y actual-------------
 export async function monthAll(userId: string) {
   const resultado = await prisma.$queryRaw<
     {
@@ -138,5 +151,3 @@ export async function monthAll(userId: string) {
     totalMesPasado: Number(resultado[0].total_mes_pasado),
   };
 }
-
-//---------Monto total del mes actual------------

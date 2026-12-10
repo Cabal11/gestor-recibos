@@ -4,6 +4,7 @@ import {
   getAllPagos,
   updatePagos,
   totalMontoMeses,
+  topRecibosActuales,
 } from "@/app/services/registrar/pagoService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -19,6 +20,14 @@ export function useGetMontoMeses() {
   const useMutationPagos = useQuery({
     queryKey: ["pagos", "montoMeses"],
     queryFn: totalMontoMeses,
+  });
+  return useMutationPagos;
+}
+
+export function useGetTopRecibos() {
+  const useMutationPagos = useQuery({
+    queryKey: ["pagos", "topRecibos"],
+    queryFn: topRecibosActuales,
   });
   return useMutationPagos;
 }

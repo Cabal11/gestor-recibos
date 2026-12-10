@@ -51,3 +51,10 @@ export const montoTotalMeses = async (req: Request, res: Response) => {
   const data = await pagoService.monthAll(userID);
   res.status(200).send(data)
 }
+
+//----------Top 5 recibos mas caros---------------
+export const topRecibos = async (req: Request, res: Response) => {
+  const userID = req.user!.id;
+  const data = await pagoService.topRecibosCarosActual(userID);
+  res.status(200).send(data);
+};

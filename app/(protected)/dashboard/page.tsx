@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -16,17 +16,22 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useGetMontoMeses } from "@/hooks/pagos/usePago";
+import { useGetMontoMeses, useGetTopRecibos } from "@/hooks/pagos/usePago";
 import { Loader2 } from "lucide-react";
 
-export default function DashboardPage() {
+type TopRecibo = {
+  tipo: string;
+  monto: string;
+};
 
+export default function DashboardPage() {
   const formatCRC = new Intl.NumberFormat("es-CR", {
     style: "currency",
     currency: "CRC",
-  })
+  });
 
-  const {data, isLoading } = useGetMontoMeses()
+  const { data, isLoading } = useGetMontoMeses();
+  const topRecibos = useGetTopRecibos();
   const mesPasado = formatCRC.format(data?.totalMesPasado);
   const mesActual = formatCRC.format(data?.totalMesActual);
   
@@ -72,11 +77,21 @@ export default function DashboardPage() {
           {/* Segundo card */}
           <Card className="aspect-video rounded-xl bg-muted/50 text-3xl text-center">
             <CardHeader>
-              <CardTitle className="text-2xl">Recibos pagados</CardTitle>
-              <CardDescription className="text-2xl"></CardDescription>
+              <CardTitle className="text-2xl">Recibos altos del mes</CardTitle>
+              <CardDescription className="text-2xl">Top 5</CardDescription>
             </CardHeader>
             <CardContent>
-              <p>7</p>
+              {topRecibos.isLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                topRecibos.data?.map((recibo: TopRecibo) => (
+                  <ul key={recibo.tipo}>
+                    <li>
+                      {recibo.tipo}: {formatCRC.format(Number(recibo.monto))}
+                    </li>
+                  </ul>
+                ))
+              )}
             </CardContent>
           </Card>
           {/* Tercer card */}
