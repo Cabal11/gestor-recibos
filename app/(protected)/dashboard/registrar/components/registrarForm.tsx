@@ -82,154 +82,141 @@ function RegistrarForm() {
     }));
   };
 
-  return (
-    <>
-      <section className="w-full">
-        <form
-          className="w-full rounded-xl border border-border bg-card text-card-foreground p-5 sm:p-6 space-y-6"
-          onSubmit={(e) => {
-            e.preventDefault();
+  
+return (
+  <section className="w-full">
+    <form
+      className="space-y-7 rounded-xl border border-border/70 bg-card p-5 shadow-sm sm:p-6 lg:p-7"
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleSave(newRecibo);
+      }}
+    >
+      {/* Encabezado */}
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold tracking-tight">Nuevo pago</h2>
 
-            handleSave(newRecibo);
-          }}
+        <p className="text-sm text-muted-foreground">
+          Completa la información del recibo que deseas registrar.
+        </p>
+      </div>
+
+      {/* Campos */}
+      <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Concepto */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium" htmlFor="tipo">
+            ¿Qué pagaste?
+          </label>
+
+          <Input
+            className="h-11 rounded-lg bg-background shadow-none transition-colors"
+            id="tipo"
+            type="text"
+            placeholder="Ej. Agua, luz, internet"
+            value={newRecibo.tipo}
+            aria-invalid={!!errors.tipo}
+            onChange={(e) => {
+              handleChange("tipo", e.currentTarget.value);
+            }}
+          />
+
+          <ErrorMessage message={errors.tipo} />
+        </div>
+
+        {/* Fecha */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium" htmlFor="fecha">
+            Fecha de pago
+          </label>
+
+          <Input
+            className="h-11 rounded-lg bg-background shadow-none"
+            id="fecha"
+            type="date"
+            aria-invalid={!!errors.fecha}
+            value={newRecibo.fecha}
+            onChange={(e) => handleChange("fecha", e.currentTarget.value)}
+          />
+
+          <ErrorMessage message={errors.fecha} />
+        </div>
+
+        {/* Monto */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium" htmlFor="monto">
+            Monto
+          </label>
+
+          <NumericFormat
+            className="h-11 w-full rounded-lg bg-background tabular-nums shadow-none"
+            id="monto"
+            customInput={Input}
+            inputMode="decimal"
+            prefix="₡"
+            thousandSeparator=","
+            decimalSeparator="."
+            allowNegative={false}
+            fixedDecimalScale
+            decimalScale={2}
+            placeholder="₡0.00"
+            aria-invalid={!!errors.monto}
+            value={Number.isNaN(newRecibo.monto) ? "" : newRecibo.monto}
+            onValueChange={(values) => {
+              handleChange("monto", values.floatValue ?? NaN);
+            }}
+          />
+
+          <ErrorMessage message={errors.monto} />
+        </div>
+
+        {/* Estado */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium" htmlFor="estado">
+            Estado
+          </label>
+
+          <select
+            id="estado"
+            aria-invalid={!!errors.estado}
+            value={newRecibo.estado}
+            onChange={(e) =>
+              handleChange(
+                "estado",
+                e.currentTarget.value as PaymentInputForm["estado"],
+              )
+            }
+            className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm shadow-none outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+          >
+            <option value="pagado">Pagado</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="vencido">Vencido</option>
+          </select>
+
+          <ErrorMessage message={errors.estado} />
+        </div>
+      </div>
+
+      {/* Acciones */}
+      <div className="flex flex-col-reverse gap-3 border-t border-border/70 pt-5 sm:flex-row sm:justify-end">
+        <Button
+          disabled={createMutation.isPending}
+          type="submit"
+          className="h-10 w-full min-w-36 rounded-lg shadow-sm sm:w-auto"
         >
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight">
-              Formulario de registro
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Completa la información del nuevo pago.
-            </p>
-          </div>
+          {createMutation.isPending ? (
+            <Loader2 className="mr-2 size-4 animate-spin" />
+          ) : (
+            <Save className="mr-2 size-4" />
+          )}
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Concepto */}
-            <div className="space-y-1">
-              <label
-                className="text-sm font-medium text-foreground"
-                htmlFor="tipo"
-              >
-                ¿Qué pagaste?
-              </label>
+          {createMutation.isPending ? "Guardando..." : "Guardar pago"}
+        </Button>
+      </div>
+    </form>
+  </section>
+);
 
-              <Input
-                className="h-10 w-full"
-                id="tipo"
-                type="text"
-                placeholder="Ej: agua, luz, etc."
-                value={newRecibo.tipo}
-                aria-invalid={!!errors.tipo}
-                onChange={(e) => {
-                  handleChange("tipo", e.currentTarget.value);
-                }}
-              />
-
-              <ErrorMessage message={errors.tipo} />
-            </div>
-
-            {/* Fecha */}
-            <div className="space-y-2">
-              <label
-                className="text-sm font-medium text-foreground"
-                htmlFor="fecha"
-              >
-                Fecha de pago
-              </label>
-
-              <Input
-                className="h-10 w-full"
-                id="fecha"
-                type="date"
-                aria-invalid={!!errors.fecha}
-                value={newRecibo.fecha}
-                onChange={(e) => handleChange("fecha", e.currentTarget.value)}
-              />
-
-              <ErrorMessage message={errors.fecha} />
-            </div>
-
-            {/* Monto */}
-            <div className="relative space-y-2">
-              <label
-                className="text-sm font-medium text-foreground"
-                htmlFor="monto"
-              >
-                Monto
-              </label>
-
-              <NumericFormat
-                className="h-10 w-full tabular-nums"
-                id="monto"
-                customInput={Input}
-                inputMode="decimal"
-                prefix="₡"
-                thousandSeparator=","
-                decimalSeparator="."
-                allowNegative={false}
-                fixedDecimalScale
-                decimalScale={2}
-                placeholder="0"
-                aria-invalid={!!errors.monto}
-                value={Number.isNaN(newRecibo.monto) ? "" : newRecibo.monto}
-                onValueChange={(values) => {
-                  handleChange("monto", values.floatValue ?? NaN);
-                }}
-              />
-
-              <ErrorMessage message={errors.monto} />
-            </div>
-
-            {/* Estado */}
-            <div className="space-y-2">
-              <label
-                className="text-sm font-medium text-foreground"
-                htmlFor="estado"
-              >
-                Estado
-              </label>
-
-              <select
-                aria-invalid={!!errors.estado}
-                value={newRecibo.estado}
-                onChange={(e) =>
-                  handleChange(
-                    "estado",
-                    e.currentTarget.value as PaymentInputForm["estado"],
-                  )
-                }
-                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-              >
-                <option value="pagado">Pagado</option>
-                <option value="pendiente">Pendiente</option>
-                <option value="vencido">Vencido</option>
-              </select>
-
-              <ErrorMessage message={errors.estado} />
-            </div>
-          </div>
-
-          {/* Acciones */}
-          <div className="flex justify-end border-t border-border pt-5">
-            <Button
-              disabled={createMutation.isPending}
-              type="submit"
-              className="w-full sm:w-auto min-w-36"
-            >
-              {createMutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="mr-2 h-4 w-4" />
-              )}
-
-              <span>
-                {createMutation.isPending ? "Guardando..." : "Guardar"}
-              </span>
-            </Button>
-          </div>
-        </form>
-      </section>
-    </>
-  );
 }
 
 export default RegistrarForm;

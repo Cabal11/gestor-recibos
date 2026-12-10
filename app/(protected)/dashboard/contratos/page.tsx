@@ -62,56 +62,81 @@ function ContratosPage() {
 
   return (
     <>
-      <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-        <div className="flex items-center gap-2 px-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator
-            orientation="vertical"
-            className="mr-2 data-vertical:h-4 data-vertical:self-auto"
-          />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink>
-                  <Link href="/dashboard">Home</Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden md:block" />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Contratos & Servicios</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </div>
+      {/* Encabezado */}
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/60 px-4 sm:px-6">
+        <SidebarTrigger className="-ml-1 rounded-lg" />
+
+        <Separator orientation="vertical" className="mx-1 h-4" />
+
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link
+                  href="/dashboard"
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Inicio
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+
+            <BreadcrumbSeparator />
+
+            <BreadcrumbItem>
+              <BreadcrumbPage className="font-medium">
+                Contratos y servicios
+              </BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
       </header>
 
-      <ContratosForm />
-      {/* Modal componente para editar */}
-      {selectedContrato && (
-        <EditModal
-          key={selectedContrato.id}
-          open={modalOpen}
-          onOpenChange={setModalOpen}
-          contrato={selectedContrato}
-        />
-      )}
+      {/* Contenido principal */}
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 p-4 sm:p-6 lg:p-8">
+        {/* Formulario */}
+        <ContratosForm />
 
-      <section className="sm:w-sm lg:w-lg mx-auto rounded-xl border border-border bg-card text-card-foreground p-4 mt-10">
-        <h2 className="block text-lg">Categorías registradas</h2>
+        {/* Modal para editar */}
+        {selectedContrato && (
+          <EditModal
+            key={selectedContrato.id}
+            open={modalOpen}
+            onOpenChange={setModalOpen}
+            contrato={selectedContrato}
+          />
+        )}
 
         {/* Tabla de contratos */}
-        <div className="w-full py-6">
-          {isPending ? (
-            "Cargando...."
-          ) : (
-            <DataTable
-              data={data ?? []}
-              columns={columnsContrato(handleEdit, handleDelete)}
-              mostrarEdit={true}
-            />
-          )}
-        </div>
-      </section>
+        <section className="min-w-0 space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold tracking-tight">
+              Categorías registradas
+            </h2>
+
+            <p className="text-sm text-muted-foreground">
+              Consulta y administra tus contratos, planes y servicios
+              registrados.
+            </p>
+          </div>
+
+          <div className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
+            <div className="p-3 sm:p-5">
+              {isPending ? (
+                <div className="flex min-h-32 items-center justify-center text-sm text-muted-foreground">
+                  Cargando registros...
+                </div>
+              ) : (
+                <DataTable
+                  data={data ?? []}
+                  columns={columnsContrato(handleEdit, handleDelete)}
+                  mostrarEdit={true}
+                />
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
     </>
   );
 }

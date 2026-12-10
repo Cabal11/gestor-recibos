@@ -115,7 +115,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden bg-card text-card-foreground">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto overflow-x-hidden rounded-xl border-border/70 bg-card p-0 shadow-xl sm:max-w-md">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -124,29 +124,26 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
           className="flex flex-col"
         >
           {/* Encabezado */}
-          <DialogHeader className="p-6 pb-5 space-y-2">
+          <DialogHeader className="border-b border-border/70 px-6 py-5 text-left">
             <DialogTitle className="text-lg font-semibold tracking-tight">
-              Actualizar registro
+              Actualizar pago
             </DialogTitle>
 
-            <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
-              Realiza los cambios necesarios y guarda cuando hayas terminado.
+            <DialogDescription className="text-sm leading-relaxed">
+              Modifica la información del recibo y guarda los cambios.
             </DialogDescription>
           </DialogHeader>
 
           {/* Campos */}
-          <FieldGroup className="px-6 pb-6 gap-5">
+          <FieldGroup className="gap-5 px-6 py-6">
             {/* Tipo */}
-            <Field>
-              <Label
-                className="text-sm font-medium text-foreground"
-                htmlFor="tipo-1"
-              >
-                Tipo
+            <Field className="gap-2">
+              <Label className="text-sm font-medium" htmlFor="tipo-1">
+                Concepto
               </Label>
 
               <Input
-                className="h-10 w-full bg-background"
+                className="h-11 rounded-lg bg-background shadow-none"
                 id="tipo-1"
                 name="tipo"
                 aria-invalid={!!error.tipo}
@@ -160,16 +157,13 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
             </Field>
 
             {/* Fecha */}
-            <Field>
-              <Label
-                className="text-sm font-medium text-foreground"
-                htmlFor="fecha"
-              >
+            <Field className="gap-2">
+              <Label className="text-sm font-medium" htmlFor="fecha">
                 Fecha de pago
               </Label>
 
               <Input
-                className="h-10 w-full bg-background"
+                className="h-11 rounded-lg bg-background shadow-none"
                 id="fecha"
                 type="date"
                 aria-invalid={!!error.fecha}
@@ -181,16 +175,13 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
             </Field>
 
             {/* Monto */}
-            <Field>
-              <Label
-                className="text-sm font-medium text-foreground"
-                htmlFor="monto"
-              >
+            <Field className="gap-2">
+              <Label className="text-sm font-medium" htmlFor="monto">
                 Monto
               </Label>
 
               <NumericFormat
-                className="h-10 w-full bg-background tabular-nums"
+                className="h-11 w-full rounded-lg bg-background tabular-nums shadow-none"
                 id="monto"
                 customInput={Input}
                 inputMode="decimal"
@@ -200,7 +191,7 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
                 allowNegative={false}
                 fixedDecimalScale
                 decimalScale={2}
-                placeholder="0"
+                placeholder="₡0.00"
                 aria-invalid={!!error.monto}
                 value={formData.monto}
                 onValueChange={(values) => {
@@ -215,16 +206,14 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
             </Field>
 
             {/* Estado */}
-            <Field>
-              <Label
-                className="text-sm font-medium text-foreground"
-                htmlFor="estado"
-              >
+            <Field className="gap-2">
+              <Label className="text-sm font-medium" htmlFor="estado">
                 Estado
               </Label>
 
               <select
-                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                id="estado"
+                className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
                 aria-invalid={!!error.estado}
                 value={formData.estado}
                 onChange={(e) =>
@@ -246,12 +235,12 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
           </FieldGroup>
 
           {/* Acciones */}
-          <DialogFooter className="border-t border-border bg-muted/30 px-6 py-5 space-y-3 flex-row justify-end gap-3">
+          <DialogFooter className="flex-col-reverse gap-2 border-t border-border/70 bg-muted/20 px-6 py-5 sm:flex-row sm:justify-end">
             <DialogClose asChild>
               <Button
                 type="button"
                 variant="outline"
-                className="flex-1 sm:flex-none"
+                className="h-10 w-full rounded-lg sm:w-auto"
               >
                 Cancelar
               </Button>
@@ -260,20 +249,15 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
             <Button
               disabled={updateMutation.isPending}
               type="submit"
-              variant="default"
-              className="flex-1 sm:flex-none min-w-32"
+              className="h-10 w-full min-w-32 rounded-lg shadow-sm sm:w-auto"
             >
-              <span className="inline-flex items-center gap-2">
-                {updateMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Save className="h-4 w-4" />
-                )}
+              {updateMutation.isPending ? (
+                <Loader2 className="mr-2 size-4 animate-spin" />
+              ) : (
+                <Save className="mr-2 size-4" />
+              )}
 
-                <span>
-                  {updateMutation.isPending ? "Actualizando..." : "Actualizar"}
-                </span>
-              </span>
+              {updateMutation.isPending ? "Actualizando..." : "Actualizar"}
             </Button>
           </DialogFooter>
         </form>

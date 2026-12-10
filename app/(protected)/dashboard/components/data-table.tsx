@@ -50,16 +50,22 @@ export function DataTable<TData extends { id: number }, TValue>({
     getCoreRowModel: getCoreRowModel(),
   });
 
-  return (
-    <div className="overflow-hidden rounded-md border border-border">
-      <Table className="bg-background">
-        <TableHeader className="bg-muted/50">
+  
+return (
+  <div className="w-full overflow-x-auto">
+    <div className="min-w-[600px] overflow-hidden rounded-lg border border-border/70">
+      <Table className="bg-card">
+        {/* Encabezado */}
+        <TableHeader className="bg-muted/40">
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className="hover:bg-transparent">
+            <TableRow
+              key={headerGroup.id}
+              className="border-b border-border/70 hover:bg-transparent"
+            >
               {headerGroup.headers.map((header) => (
                 <TableHead
                   key={header.id}
-                  className="text-muted-foreground font-medium"
+                  className="h-11 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                 >
                   {header.isPlaceholder
                     ? null
@@ -73,16 +79,20 @@ export function DataTable<TData extends { id: number }, TValue>({
           ))}
         </TableHeader>
 
+        {/* Registros */}
         <TableBody>
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
-                className="border-border hover:bg-accent/50 data-[state=selected]:bg-accent"
+                className="border-b border-border/60 transition-colors hover:bg-muted/40 data-[state=selected]:bg-accent/50 last:border-0"
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className="text-foreground">
+                  <TableCell
+                    key={cell.id}
+                    className="px-4 py-3.5 text-sm text-foreground"
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
@@ -90,16 +100,23 @@ export function DataTable<TData extends { id: number }, TValue>({
             ))
           ) : (
             <TableRow className="hover:bg-transparent">
-              <TableCell
-                colSpan={columns.length}
-                className="h-24 text-center text-muted-foreground"
-              >
-                Sin datos disponibles, registre nuevos datos.
+              <TableCell colSpan={columns.length} className="h-32 text-center">
+                <div className="flex flex-col items-center justify-center gap-2">
+                  <span className="text-sm font-medium text-foreground">
+                    No hay registros disponibles
+                  </span>
+
+                  <span className="text-xs text-muted-foreground">
+                    Registra un nuevo pago para comenzar.
+                  </span>
+                </div>
               </TableCell>
             </TableRow>
           )}
         </TableBody>
       </Table>
     </div>
-  );
+  </div>
+);
+
 }

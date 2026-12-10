@@ -106,7 +106,7 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-sm p-0 gap-0 overflow-hidden bg-card text-card-foreground">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto overflow-x-hidden rounded-xl border-border/70 bg-card p-0 shadow-xl sm:max-w-md">
         <form
           className="flex flex-col"
           onSubmit={(event) => {
@@ -114,27 +114,26 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
             handleSave();
           }}
         >
-          <DialogHeader className="p-6 pb-5 space-y-2">
+          <DialogHeader className="space-y-2 border-b border-border/70 px-6 py-5 text-left">
             <DialogTitle className="text-lg font-semibold tracking-tight">
               Actualizar datos
             </DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+
+            <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
               Realiza los cambios necesarios en el formulario y haz clic en
               guardar cuando hayas terminado.
             </DialogDescription>
           </DialogHeader>
 
-          <FieldGroup className="px-6 pb-6 gap-5">
+          <FieldGroup className="gap-5 px-6 py-6">
             {/* Tipo de servicio o contrato */}
-            <Field>
-              <Label
-                className="text-sm font-medium text-foreground"
-                htmlFor="tipo-1"
-              >
+            <Field className="min-w-0 gap-2">
+              <Label className="text-sm font-medium" htmlFor="tipo-1">
                 Tipo
               </Label>
+
               <Input
-                className="w-full h-10 bg-background"
+                className="h-11 rounded-lg bg-background shadow-none"
                 id="tipo-1"
                 name="tipo"
                 aria-invalid={!!error.tipo}
@@ -143,33 +142,37 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
                   handleChange("tipo", event.currentTarget.value)
                 }
               />
+
               <ErrorMessage message={error.tipo} />
             </Field>
 
-            {/* Numero del servicio o contrato */}
-            <Field>
-              <Label
-                className="text-sm font-medium text-foreground"
-                htmlFor="numero-1"
-              >
-                Numero
+            {/* Número del servicio o contrato */}
+            <Field className="min-w-0 gap-2">
+              <Label className="text-sm font-medium" htmlFor="numero-1">
+                Número
               </Label>
+
               <Input
-                className="w-full h-10 bg-background"
-                id="numero"
+                className="h-11 rounded-lg bg-background shadow-none"
+                id="numero-1"
                 name="numero"
                 type="text"
                 aria-invalid={!!error.numero}
                 value={formData.numero}
                 onChange={(e) => handleChange("numero", e.currentTarget.value)}
               />
+
               <ErrorMessage message={error.numero} />
             </Field>
           </FieldGroup>
 
-          <DialogFooter className="border-t border-border bg-muted/30 px-6 py-5 space-y-3 flex-row justify-end gap-3">
+          <DialogFooter className="flex-col-reverse gap-2 border-t border-border/70 bg-muted/20 px-6 py-5 sm:flex-row sm:justify-end">
             <DialogClose asChild>
-              <Button className="flex-1 sm:flex-none" variant="outline">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 w-full rounded-lg sm:w-auto"
+              >
                 Cancelar
               </Button>
             </DialogClose>
@@ -177,13 +180,13 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
             <Button
               disabled={updateMutation.isPending}
               type="submit"
-              className="flex-1 sm:flex-none min-w-32"
+              className="h-10 w-full min-w-32 rounded-lg shadow-sm sm:w-auto"
             >
               <span className="inline-flex items-center gap-2">
                 {updateMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                 ) : (
-                  <Save className="h-4 w-4" />
+                  <Save className="size-4" />
                 )}
 
                 <span>

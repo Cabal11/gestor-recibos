@@ -1,172 +1,94 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
-import { NavMain } from "@/components/nav-main"
-import { NavProjects } from "@/components/nav-projects"
-import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
+import { NavMain } from "@/components/nav-main";
+import { NavUser } from "@/components/nav-user";
+import { WorkspaceBrand } from "@/components/workspace-brand";
+import { ModeToggle } from "./mode-toggle";
+
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-} from "@/components/ui/sidebar"
-import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon, DollarSign, House } from "lucide-react"
-import { title } from "process"
-import { ModeToggle } from "./mode-toggle"
+} from "@/components/ui/sidebar";
 
-// This is sample data.
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: <GalleryVerticalEndIcon />,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: <AudioLinesIcon />,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: <TerminalIcon />,
-      plan: "Free",
-    },
-  ],
-  navMain: [
-    {title: 'Inicio',
-      url: '/dashboard',
-      icon: <House />,
-      isActive: true
-    },
-    {
-      title: "Pagos",
-      url: "#",
-      icon: <DollarSign />,
-      isActive: true,
-      items: [
-        {
-          title: "Registrar pagos",
-          url: "/dashboard/registrar",
-        },
-        {
-          title: "Historial de pagos",
-          url: "/dashboard/historial",
-        },
-        {
-          title: "Registrar contratos",
-          url: "/dashboard/contratos",
-        },
-      ],
-    },
-    {
-      title: "Models",
-      url: "#",
-      icon: <BotIcon />,
-      items: [
-        {
-          title: "Genesis",
-          url: "#",
-        },
-        {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: <BookOpenIcon />,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: <Settings2Icon />,
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
-        },
-      ],
-    },
-  ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: <FrameIcon />,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: <PieChartIcon />,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: <MapIcon />,
-    },
-  ],
-};
+import {
+  GalleryVerticalEndIcon,
+  House,
+  Wallet,
+  FileText,
+  ReceiptText,
+} from "lucide-react";
+
+import { authClient } from "@/lib/auth_client";
+
+
+
+
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user;
+
+  const data = {
+    user: {
+      name: user?.name ?? "Usuario",
+      email: user?.email ?? "",
+      avatar: "/avatars/shadcn.jpg",
+    },
+
+    navMain: [
+      {
+        title: "Inicio",
+        url: "/dashboard",
+        icon: <House />,
+      },
+      {
+        title: "Pagos",
+        url: "#",
+        icon: <Wallet />,
+        items: [
+          {
+            title: "Registrar pagos",
+            url: "/dashboard/registrar",
+          },
+          {
+            title: "Historial de pagos",
+            url: "/dashboard/historial",
+          },
+        ],
+      },
+      {
+        title: "Contratos",
+        url: "/dashboard/contratos",
+        icon: <FileText />,
+      },
+    ],
+  };
+
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
-        <ModeToggle />
+      <SidebarHeader className="gap-3 p-3">
+        <WorkspaceBrand />
+
+        <div className="flex items-center justify-start">
+          <ModeToggle />
+        </div>
       </SidebarHeader>
-      <SidebarContent>
+
+      <SidebarContent className="px-2">
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
       </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={data.user} />
+
+      <SidebarFooter className="p-3">
+        {!isPending && user && <NavUser user={data.user} />}
       </SidebarFooter>
+
       <SidebarRail />
     </Sidebar>
-  )
+  );
 }

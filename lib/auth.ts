@@ -34,7 +34,7 @@ export async function SignIn(email: string, pass: string) {
 
 export async function LogOut() {
   return authClient.signOut({
-    callbackURL: "/app",
+    callbackURL: "/login",
   });
 }
 
