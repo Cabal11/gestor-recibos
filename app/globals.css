@@ -147,6 +147,29 @@
   --sidebar-ring: oklch(0.65 0.14 258);
 }
 
+.shooting-star {
+  position: absolute;
+  top: -10%;
+  width: 1px;
+  height: 90px;
+  /* la cola se desvanece hacia arriba; la punta es la parte brillante */
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--foreground) 70%, transparent)
+  );
+  opacity: 0;
+  transform: translate3d(0, 0, 0) rotate(35deg);
+  animation: shooting-star linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes shooting-star {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(35deg); }
+  10%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(-70vh, 100vh, 0) rotate(35deg); }
+}
+
 
 
 /* Tonos azules */

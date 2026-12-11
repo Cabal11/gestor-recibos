@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-providers";
 import "./globals.css";
 import Providers from "./providers";
 import { Toaster } from "sonner";
+import { StarField } from "@/components/ui/star-field";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,9 +32,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body
-        className={`min-h-full flex flex-col ${geistSans.variable} ${geistMono.variable} font-sans`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -42,7 +41,7 @@ export default function RootLayout({
         >
           <Providers>
             <Toaster position="top-right" richColors closeButton />
-            
+            <StarField />
             {children}
           </Providers>
         </ThemeProvider>

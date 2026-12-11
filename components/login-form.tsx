@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { cn } from "cn";
 import { SignIn } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -16,71 +16,87 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Form } from "radix-ui";
+import { PasswordInput } from "@/components/ui/password-input";
+import {
+  authButton,
+  authCard,
+  authCardHighlight,
+  authInput,
+  authLink,
+  authLinkMuted,
+  authTitle,
+} from "@/lib/styles/auth-styles";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle>Inicia sesión en tu cuenta</CardTitle>
-          <CardDescription>
+    <div
+      className={cn("flex w-full max-w-md flex-col gap-6", className)}
+      {...props}
+    >
+      <Card className={authCard}>
+        <div className={authCardHighlight} />
+
+        <CardHeader className="gap-2">
+          <CardTitle className={authTitle}>
+            Inicia sesión en tu cuenta
+          </CardTitle>
+          <CardDescription className="leading-relaxed">
             Introduce tu correo electrónico a continuación para iniciar sesión
             en tu cuenta
           </CardDescription>
         </CardHeader>
+
         <CardContent>
+          {/* ---- Tu lógica se queda exactamente igual ---- */}
           <form
-          
             onSubmit={async (e) => {
-              e.preventDefault()
+              e.preventDefault();
               const formData = new FormData(e.currentTarget);
               const email = formData.get("email") as string;
               const password = formData.get("password") as string;
               await SignIn(email, password);
             }}
           >
-            <FieldGroup>
+            <FieldGroup className="gap-5">
               <Field>
-                <FieldLabel htmlFor="email" aria-invalid>
-                  Correo electrónico
-                </FieldLabel>
+                <FieldLabel htmlFor="email">Correo electrónico</FieldLabel>
                 <Input
                   id="email"
                   type="email"
                   name="email"
                   placeholder="m@example.com"
                   required
+                  className={authInput}
                 />
               </Field>
+
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-                  <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
+                  <a href="#" className={cn("ml-auto", authLinkMuted)}>
                     ¿Olvidaste tu contraseña?
                   </a>
                 </div>
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   name="password"
                   required
-                  
+                  className={authInput}
                 />
               </Field>
-              <Field>
-                <Button type="submit">Iniciar sesión</Button>
-                {/* <Button variant="outline" type="button">
-                  Login with Google
-                </Button> */}
+
+              <Field className="gap-4 pt-1">
+                <Button type="submit" className={authButton}>
+                  Iniciar sesión
+                </Button>
                 <FieldDescription className="text-center">
-                  ¿No tienes cuenta? <a href="/signup">Regístrate</a>
+                  ¿No tienes cuenta?{" "}
+                  <a href="/signup" className={authLink}>
+                    Regístrate
+                  </a>
                 </FieldDescription>
               </Field>
             </FieldGroup>
