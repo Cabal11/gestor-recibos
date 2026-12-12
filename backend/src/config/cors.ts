@@ -1,6 +1,8 @@
 import cors from "cors"
 
-const allowedOrigins = ["http://localhost:3000"];
+const allowedOrigins = [process.env.FRONTEND_URL].filter(
+  (origin): origin is string => Boolean(origin),
+);
 
 export const corsOptions: cors.CorsOptions = {
   origin: (origin, callback) => {

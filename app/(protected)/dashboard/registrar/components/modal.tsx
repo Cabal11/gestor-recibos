@@ -79,9 +79,9 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
         fecha: formData.fecha,
         estado: formData.estado,
       };
-      console.log("Estoy en handlesave ", data.monto);
+      
       const result = updatePagoSchema.safeParse(data);
-      console.log("parse", result.data);
+      
 
       if (!result.success) {
         const fieldErrors = result.error.flatten().fieldErrors;

@@ -1,9 +1,5 @@
 import swaggerAutoGen from "swagger-autogen";
 
-// const swagger = swaggerAutoGen({
-//   openapi: "3.0.0",
-// });
-
 const doc = {
   openapi: "3.0.0",
   info: {
@@ -13,17 +9,14 @@ const doc = {
   },
   servers: [
     {
-      url: "https://gestor-recibos.onrender.com/api",
+      url: process.env.URL_DEPLOY,
       description: "Desarrollo produccion",
     },
     {
-      url: "http://localhost:4000/api",
+      url: process.env.URL_LOCAL,
       description: "Desarrollo local",
     },
   ],
-  // host: ["gestor-recibos.onrender.com", ""],
-  // basePath: "/api",
-  // schemes: ["https"],
 };
 
 const outputFile = "./swagger-output.json";

@@ -18,7 +18,7 @@ export const getPago = async (req: Request, res: Response) => {
 //-----------------Crear nuevo pago-----------------
 export const crearPago = async (req: Request, res: Response) => {
   const userID = req.user!.id;
-  console.log("body create: ", req.body)
+  
  await pagoService.createPago({...req.body, userId: userID});
 
   res.status(201).send({ message: "Guardado correctamente", });

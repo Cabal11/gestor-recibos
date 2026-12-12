@@ -13,14 +13,8 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
   },
-  trustedOrigins: [`${process.env.FRONTEND_URL}`],
-  // advanced: {
-  //   defaultCookieAttributes: {
-  //     sameSite: "lax",
-  //     secure: true,
-  //     httpOnly: true,
-  //   },
-  // },
+  trustedOrigins: [process.env.FRONTEND_URL!],
 });
+
 
 

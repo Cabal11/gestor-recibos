@@ -6,7 +6,7 @@ const router = Router();
 
 router.get("/", async (req, res) => {
   try {
-    console.log("cONULTANDO SESION")
+    
     const session = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),
     });

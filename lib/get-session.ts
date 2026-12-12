@@ -4,15 +4,7 @@ export async function getSession() {
   const cookieStore = await cookies();
   const cookie = cookieStore.toString();
 
-  console.log("========== SESSION DEBUG ==========");
-  console.log("¿Hay cookies?:", !!cookie);
-  console.log(
-    "Nombres de cookies:",
-    cookieStore.getAll().map((c) => c.name),
-  );
-
   if (!cookie) {
-    console.log("No hay cookies en Next.js");
     return null;
   }
 
@@ -24,15 +16,9 @@ export async function getSession() {
       },
       cache: "no-store",
     });
-console.log("STATUS EXPRESS:", response.status);
-    // if (!response.ok) return null;
 
     const session = await response.json();
 
-    console.log("SESSION EXPRESS:", session.authenticated);
-    console.log("USER EXPRESS:", !!session.user);
-
-    console.log("===================================");
     if (!session.authenticated || !session.user) {
       return null;
     }

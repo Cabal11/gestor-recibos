@@ -7,7 +7,6 @@ import { cookies } from "next/headers";
 //Los mensajes de error controlados del backend
 //vienen en la propiedad message
 
-//Validar errores de red y del server
 
 // Obtener todos los Contratos
 export async function getContratos() {

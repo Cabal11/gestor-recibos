@@ -1,7 +1,6 @@
-import { toast } from "sonner";
 import { authClient } from "./auth_client";
-import { redirect } from "next/navigation";
 
+//Registro de usuario
 export async function SignUp(nombre: string, correo: string, pass: string) {
   const { data, error } = await authClient.signUp.email({
     name: nombre,
@@ -13,14 +12,13 @@ export async function SignUp(nombre: string, correo: string, pass: string) {
     console.error(error.message);
     throw new Error(error.message);
   }
-  console.log("usuario registrado: ", data);
+
   return data;
 }
 
+//Inicio de sesion
 export async function SignIn(email: string, pass: string) {
-  console.log("email ", email);
-  console.log("pass ", pass);
-  const { error } = await authClient.signIn.email({
+  const { data, error } = await authClient.signIn.email({
     email: email,
     password: pass,
     callbackURL: "/dashboard",
@@ -28,14 +26,20 @@ export async function SignIn(email: string, pass: string) {
 
   if (error) {
     console.error(error.message);
-    return false;
+    throw new Error(error.message);
   }
+  return data;
 }
 
+//Cierre de sesion
 export async function LogOut() {
-  return authClient.signOut({
+  const { error } = await authClient.signOut({
     callbackURL: "/login",
   });
+
+  if (error) {
+    throw new Error(error.message);
+  }
 }
 
 export const session = async () => {};

@@ -114,10 +114,16 @@ export function NavUser({
             <DropdownMenuSeparator />
 
             <DropdownMenuItem
-              onClick={async () => {
-                await LogOut();
-                router.replace("/login");
-                router.refresh();
+              onClick={async (e) => {
+                e.preventDefault()
+                try {
+                  await LogOut();
+                  router.replace("/login");
+                  router.refresh();
+                  
+                } catch (error) {
+                  toast.error("No se pudo cerrar la sesión");
+                }
               }}
               className="cursor-pointer gap-2 rounded-lg text-destructive focus:text-destructive"
             >

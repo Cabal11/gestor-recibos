@@ -8,7 +8,8 @@ export default async function ProtectedLayout({
   children: React.ReactNode;
 }) {
   const session = await getSession();
-console.log("layout sesion" , session)
+
+  //Validar si esta autenticado o si existe el user
   if (!session?.authenticated || !session?.user) {
     redirect("/login");
   }

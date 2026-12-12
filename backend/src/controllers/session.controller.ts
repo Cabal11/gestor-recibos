@@ -4,7 +4,7 @@ import { auth } from "../utils/auth.ts";
 
 export const session = async (req: Request, res: Response) => {
   try {
-    console.log("SESSION ENDPOINT EJECUTADO");
+    
 
     const result = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),

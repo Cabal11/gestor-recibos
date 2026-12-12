@@ -21,8 +21,7 @@ export const obtenerContrato = async (req: Request, res: Response) => {
 //--------------------Crear nuevo registro-----------------------
 export const crearContrato = async (req: Request, res: Response) => {
   const userID = req.user!.id;
-  console.log("user ", userID)
-  console.log("body ", req.body)
+ 
  try {
    const data = await contratoService.createContrato({
      ...req.body,

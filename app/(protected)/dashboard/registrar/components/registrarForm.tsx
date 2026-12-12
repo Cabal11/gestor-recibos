@@ -14,7 +14,7 @@ import { PaymentInputForm, pagoInputSchema } from "@/types/pago.schema";
 
 import { useCreatePagos } from "@/hooks/pagos/usePago";
 import { toastPromise, toastError } from "@/lib/notifications/toast";
-import { error } from "console";
+
 
 function RegistrarForm() {
   const today = new Date();

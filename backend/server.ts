@@ -1,5 +1,6 @@
-import app from "./app.ts"
 import "dotenv/config"
+import app from "./app.ts"
+
 
 const PORT = Number(process.env.PORT_DEV || process.env.PORT || 4001)
 
