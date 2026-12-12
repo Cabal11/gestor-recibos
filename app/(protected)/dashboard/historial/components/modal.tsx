@@ -16,7 +16,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ErrorMessage from "../../components/error-message";
-import { Payment } from "@/types/payment";
+
 import {
   PaymentInputForm,
   UpdatePago,
@@ -51,9 +51,9 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
     Partial<Record<keyof PaymentInputForm, string>>
   >({});
 
-  const handleChange = <K extends keyof Payment>(
+  const handleChange = <K extends keyof PaymentInputForm>(
     field: K,
-    value: Payment[K],
+    value: PaymentInputForm[K],
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
 
@@ -93,14 +93,19 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
       return;
     }
 
-    toastPromise(await updateMutation.mutateAsync(result.data), {
-      loading: "Actualizando...",
-      error: "No se pudo actualizar",
-      success: () => {
+    toastPromise(
+      updateMutation.mutateAsync(result.data).then((data) => {
         handleOpenChange(false);
-        return "Actualizado correctamente";
+        return data;
+      }),
+      {
+        loading: "Actualizando...",
+        error: "No se pudo actualizar",
+        success: "Actualizado correctamente",
       },
-    });
+    );
+
+    
   };
 
   return (
@@ -186,7 +191,7 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
                 aria-invalid={!!error.monto}
                 value={formData.monto ?? 0}
                 onValueChange={(values) => {
-                  handleChange("monto", values.floatValue);
+                  handleChange("monto", Number(values.floatValue));
                 }}
               />
 

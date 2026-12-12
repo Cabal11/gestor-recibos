@@ -18,7 +18,6 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 
 import ErrorMessage from "../../components/error-message";
-import { Contratos } from "@/types/contrato";
 import {
   ContratoInputForm,
   ContratoUpdate,
@@ -46,9 +45,9 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
     Partial<Record<keyof ContratoInputForm, string>>
   >({});
 
-  const handleChange = <K extends keyof Contratos>(
+  const handleChange = <K extends keyof ContratoInputForm>(
     field: K,
-    value: Contratos[K],
+    value: ContratoInputForm[K],
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
 

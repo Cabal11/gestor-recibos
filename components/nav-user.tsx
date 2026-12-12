@@ -21,6 +21,7 @@ import {
 
 import { LogOut } from "@/lib/auth";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { ChevronsUpDown, LogOut as LogOutIcon, UserRound } from "lucide-react";
 
