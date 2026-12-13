@@ -11,7 +11,7 @@ import { cookies } from "next/headers";
 // Obtener todos los Contratos
 export async function getContratos() {
   const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/contratos`, {
+  const respuesta = await fetch(`${API_URL}/contratos`, {
     method: "GET",
     headers: {
       Accept: "application/json",
@@ -31,7 +31,7 @@ export async function getContratos() {
 // Obtener un Contrato por ID
 export async function getContrato(id: number) {
   try {
-    const respuesta = await fetch(`${API_URL}/api/contratos/${id}`, {
+    const respuesta = await fetch(`${API_URL}/contratos/${id}`, {
       method: "GET",
       credentials: "include",
       headers: {
@@ -56,7 +56,7 @@ export async function getContrato(id: number) {
 export async function createContrato(contrato: ContratoInputForm) {
   try {
      const cookieStore = await cookies();
-    const respuesta = await fetch(`${API_URL}/api/contratos`, {
+    const respuesta = await fetch(`${API_URL}/contratos`, {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -80,7 +80,7 @@ export async function createContrato(contrato: ContratoInputForm) {
 // Editar Contrato
 export async function editContrato(contrato: ContratoUpdate) {
    const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/contratos/${contrato.id}`, {
+  const respuesta = await fetch(`${API_URL}/contratos/${contrato.id}`, {
     method: "PUT",
     headers: {
       Accept: "application/json",
@@ -101,7 +101,7 @@ export async function editContrato(contrato: ContratoUpdate) {
 // Eliminar Contrato
 export async function deleteContrato(id: number) {
    const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/contratos/${id}`, {
+  const respuesta = await fetch(`${API_URL}/contratos/${id}`, {
     method: "DELETE",
     credentials: "include",
     headers: {

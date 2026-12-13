@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { API_URL } from "./api";
 
 export async function getSession() {
   const cookieStore = await cookies();
@@ -9,7 +10,7 @@ export async function getSession() {
   }
 
   try {
-    const response = await fetch(`${process.env.BACKEND_URL}/api/session`, {
+    const response = await fetch(`${API_URL}/session`, {
       method: "GET",
       headers: {
         Cookie: cookie,

@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 //Guardar pago
 export async function createPago(pago: PaymentInputForm) {
   const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/pagos`, {
+  const respuesta = await fetch(`${API_URL}/pagos`, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -28,7 +28,7 @@ export async function createPago(pago: PaymentInputForm) {
 //Obtener pagos
 export async function getAllPagos() {
   const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/pagos`, {
+  const respuesta = await fetch(`${API_URL}/pagos`, {
     method: "GET",
     headers: {
       Accept: "application/json",
@@ -48,7 +48,7 @@ export async function getAllPagos() {
 //Editar Pagos
 export async function updatePagos(pago: UpdatePago) {
   const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/pagos/${pago.id}`, {
+  const respuesta = await fetch(`${API_URL}/pagos/${pago.id}`, {
     method: "PUT",
     headers: {
       Accept: "application/json",
@@ -70,7 +70,7 @@ export async function updatePagos(pago: UpdatePago) {
 
 export async function deletePagos(id: number) {
   const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/pagos/${id}`, {
+  const respuesta = await fetch(`${API_URL}/pagos/${id}`, {
     method: "DELETE",
     headers: {
       Accept: "application/json",
@@ -90,7 +90,7 @@ export async function deletePagos(id: number) {
 //Monto total
 export async function totalMontoMeses() {
   const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/meses-monto-total`, {
+  const respuesta = await fetch(`${API_URL}/meses-monto-total`, {
     method: "GET",
     headers: {
       Accept: "application/json",
@@ -110,7 +110,7 @@ export async function totalMontoMeses() {
 //Top recibos
 export async function topRecibosActuales() {
   const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/api/top-recibos`, {
+  const respuesta = await fetch(`${API_URL}/top-recibos`, {
     method: "GET",
     headers: {
       Accept: "application/json",
