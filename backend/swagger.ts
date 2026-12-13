@@ -9,7 +9,7 @@ const doc = {
   },
   servers: [
     {
-      url: process.env.URL_DEPLOY,
+      url: process.env.BETTER_AUTH_URL,
       description: "Desarrollo produccion",
     },
     {
