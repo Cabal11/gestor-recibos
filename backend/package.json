@@ -17,7 +17,7 @@
     "dev": "tsx watch server.ts",
     "start": "node dist/server.js",
     "swagger": "tsx swagger.ts",
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "test": "vitest run --config ./test/vitest.config.ts",
     "test:watch": "vitest --config ./test/vitest.config.ts"
   },
