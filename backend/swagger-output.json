@@ -8,7 +8,7 @@
   },
   "servers": [
     {
-      "url": "https://gestor-recibos.onrender.com/api",
+      "url": "https://demo-app-recibos.onrender.com",
       "description": "Desarrollo produccion"
     },
     {
