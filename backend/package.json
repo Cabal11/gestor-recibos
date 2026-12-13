@@ -16,6 +16,7 @@
   "scripts": {
     "dev": "tsx watch server.ts",
     "start": "node dist/server.js",
+    "start:prod": "prisma migrate deploy && npm start",
     "swagger": "tsx swagger.ts",
     "build": "prisma generate && tsc",
     "test": "vitest run --config ./test/vitest.config.ts",
