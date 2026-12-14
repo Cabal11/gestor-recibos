@@ -10,7 +10,7 @@ export async function getSession() {
   }
 
   try {
-    const response = await fetch(`${API_URL}/session`, {
+    const response = await fetch(`${process.env.BACKEND_URL}/api/session`, {
       method: "GET",
       headers: {
         Cookie: cookie,
