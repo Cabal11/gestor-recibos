@@ -1,5 +1,6 @@
 // components/auth/signup-form.tsx
 "use client";
+import { useState } from "react";
 
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
+  FieldError,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -30,13 +32,21 @@ import {
   authLink,
   authTitle,
 } from "@/lib/styles/auth-styles";
-import { SignUp } from "@/lib/auth";
+import { FormErrors, getFieldErrors, signupSchema } from "@/types/auth.schema";
+import { SignUp } from "@/lib/auth/auth";
+import { email } from "zod";
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<typeof Card>) {
-  const router = useRouter(); // si ya lo declaras en tu componente, deja el tuyo
+  const router = useRouter();
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [pending, setPending] = useState(false);
+
+  const clearError = (field: string) => {
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
 
   return (
     <Card className={cn(authCard, "w-full max-w-md", className)} {...props}>
@@ -50,23 +60,35 @@ export function SignupForm({
       </CardHeader>
 
       <CardContent>
-        {/* ---- Tu lógica se queda exactamente igual ---- */}
         <form
+          noValidate
           onSubmit={async (e) => {
             e.preventDefault();
             const formData = new FormData(e.currentTarget);
-            const name = formData.get("name") as string;
-            const email = formData.get("email") as string;
-            const password = formData.get("password") as string;
 
-            //Envio de los datos
+            //Validar que los datos sean correctos
+            const result = signupSchema.safeParse({
+              name: String(formData.get("name") ?? ""),
+              email: String(formData.get("email") ?? "").trim(),
+              password: String(formData.get("password") ?? ""),
+            });
+
+            //Si hay errores mostrarlos segun el campo
+            if (!result.success) {
+              setErrors(getFieldErrors(result.error));
+              return;
+            }
+
+            setErrors({});
+            setPending(true);
+
+            //Envio de los datos con toast promise
+            const { name, email, password } = result.data;
             const promise = SignUp(name, email, password);
+
             toast.promise(promise, {
               loading: "Creando cuenta...",
-              success: (data) => {
-                console.log("Cuenta creada correctamente ", data);
-                return "Cuenta creada";
-              },
+              success: "Cuenta creada correctamente",
               error: (err) => err.message || "Error al registrarse",
             });
 
@@ -74,56 +96,68 @@ export function SignupForm({
             try {
               await promise;
               router.push("/login");
-            } catch {}
+            } catch {
+            } finally {
+              setPending(false);
+            }
           }}
         >
           <FieldGroup className="gap-5">
-            <Field>
+            <Field data-invalid={!!errors.name}>
               <FieldLabel htmlFor="name">Nombre completo</FieldLabel>
               <Input
                 id="name"
                 type="text"
                 name="name"
                 placeholder="John Doe"
-                required
+                aria-invalid={!!errors.name}
+                onChange={() => clearError("name")}
                 className={authInput}
               />
+              {errors.name && <FieldError>{errors.name}</FieldError>}
             </Field>
 
-            <Field>
+            <Field data-invalid={!!errors.email}>
               <FieldLabel htmlFor="email">Correo electrónico</FieldLabel>
               <Input
                 id="email"
                 type="email"
                 name="email"
                 placeholder="m@example.com"
-                required
+                aria-invalid={!!errors.email}
+                onChange={() => clearError("email")}
                 className={authInput}
               />
+              {errors.email && <FieldError>{errors.email}</FieldError>}
               <FieldDescription>
                 Usaremos esto para contactarte. No compartiremos tu correo
                 electrónico con nadie más.
               </FieldDescription>
             </Field>
 
-            <Field>
+            <Field data-invalid={!!errors.password}>
               <FieldLabel htmlFor="password">Contraseña</FieldLabel>
               <PasswordInput
                 id="password"
                 name="password"
                 minLength={8}
-                required
+                aria-invalid={!!errors.password}
+                onChange={() => clearError("password")}
                 className={authInput}
               />
-              <FieldDescription>
-                Debe tener al menos 8 caracteres.
-              </FieldDescription>
+              {errors.password ? (
+                <FieldError>{errors.password}</FieldError>
+              ) : (
+                <FieldDescription>
+                  Debe tener al menos 8 caracteres.
+                </FieldDescription>
+              )}
             </Field>
 
             <FieldGroup className="gap-4 pt-1">
               <Field>
-                <Button type="submit" className={authButton}>
-                  Crear cuenta
+                <Button type="submit" disabled={pending} className={authButton}>
+                  {pending ? "Creando cuenta..." : "Crear cuenta"}
                 </Button>
                 <FieldDescription className="px-6 text-center">
                   ¿Ya tienes una cuenta?{" "}

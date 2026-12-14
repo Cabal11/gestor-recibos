@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { API_URL } from "./api";
+import { API_URL } from "../api";
 
 export async function getSession() {
   const cookieStore = await cookies();

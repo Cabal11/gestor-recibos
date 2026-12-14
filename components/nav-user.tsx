@@ -19,7 +19,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-import { LogOut } from "@/lib/auth";
+import { LogOut } from "@/lib/auth/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 

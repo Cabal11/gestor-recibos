@@ -23,7 +23,7 @@ import {
   ReceiptText,
 } from "lucide-react";
 
-import { authClient } from "@/lib/auth_client";
+import { authClient } from "@/lib/auth/auth_client";
 
 
 

@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "cn";
-import { SignIn } from "@/lib/auth";
+import { SignIn } from "@/lib/auth/auth";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,6 +14,7 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
+  FieldError,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -26,11 +27,23 @@ import {
   authLinkMuted,
   authTitle,
 } from "@/lib/styles/auth-styles";
+import { useState } from "react";
+import { FormErrors, getFieldErrors, loginSchema } from "@/types/auth.schema";
+import { toast } from "sonner";
+
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [pending, setPending] = useState(false);
+
+  // Al escribir en un campo, se borra su error
+  const clearError = (field: string) => {
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
   return (
     <div
       className={cn("flex w-full max-w-md flex-col gap-6", className)}
@@ -50,30 +63,58 @@ export function LoginForm({
         </CardHeader>
 
         <CardContent>
-          {/* ---- Tu lógica se queda exactamente igual ---- */}
           <form
+            noValidate
             onSubmit={async (e) => {
               e.preventDefault();
               const formData = new FormData(e.currentTarget);
-              const email = formData.get("email") as string;
-              const password = formData.get("password") as string;
-              await SignIn(email, password);
+
+              //Validar datos de login
+              const result = loginSchema.safeParse({
+                email: String(formData.get("email") ?? "").trim(),
+                password: String(formData.get("password") ?? ""),
+              });
+
+              //Si falla guarda los errores y los muestra
+              if (!result.success) {
+                setErrors(getFieldErrors(result.error));
+                return;
+              }
+
+              //Si todo sale bien no hay errores y deshabilita el boton
+              setErrors({});
+              setPending(true);
+
+              try {
+                await SignIn(result.data.email, result.data.password);
+              } catch (error) {
+                
+                toast.error(
+                  error instanceof Error
+                    ? error.message
+                    : "No se pudo iniciar sesión",
+                );
+              } finally {
+                setPending(false);
+              }
             }}
           >
             <FieldGroup className="gap-5">
-              <Field>
+              <Field data-invalid={!!errors.email}>
                 <FieldLabel htmlFor="email">Correo electrónico</FieldLabel>
                 <Input
                   id="email"
                   type="email"
                   name="email"
                   placeholder="m@example.com"
-                  required
+                  aria-invalid={!!errors.email}
+                  onChange={() => clearError("email")}
                   className={authInput}
                 />
+                {errors.email && <FieldError>{errors.email}</FieldError>}
               </Field>
 
-              <Field>
+              <Field data-invalid={!!errors.password}>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Contraseña</FieldLabel>
                   <a href="#" className={cn("ml-auto", authLinkMuted)}>
@@ -83,14 +124,16 @@ export function LoginForm({
                 <PasswordInput
                   id="password"
                   name="password"
-                  required
+                  aria-invalid={!!errors.email}
+                  onChange={() => clearError("password")}
                   className={authInput}
                 />
+                {errors.password && <FieldError>{errors.password}</FieldError>}
               </Field>
 
               <Field className="gap-4 pt-1">
-                <Button type="submit" className={authButton}>
-                  Iniciar sesión
+                <Button type="submit" disabled={pending} className={authButton}>
+                  {pending ? "Iniciando sesión..." : "Iniciar sesión"}
                 </Button>
                 <FieldDescription className="text-center">
                   ¿No tienes cuenta?{" "}

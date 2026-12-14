@@ -1,3 +1,4 @@
+import { getAuthErrorMessage } from "../error/auth-error";
 import { authClient } from "./auth_client";
 
 //Registro de usuario
@@ -10,7 +11,7 @@ export async function SignUp(nombre: string, correo: string, pass: string) {
 
   if (error) {
     console.error(error.message);
-    throw new Error(error.message);
+    throw new Error(getAuthErrorMessage(error));
   }
 
   return data;
@@ -26,7 +27,7 @@ export async function SignIn(email: string, pass: string) {
 
   if (error) {
     console.error(error.message);
-    throw new Error(error.message);
+    throw new Error(getAuthErrorMessage(error));
   }
   return data;
 }
