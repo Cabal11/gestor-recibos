@@ -1,25 +1,23 @@
-"use server";
-
 import { PaymentInputForm, UpdatePago } from "@/types/pago.schema";
 import { API_URL } from "@/lib/api";
-import { cookies } from "next/headers";
+import { getErrorMessage } from "@/lib/error/handle-error";
 
 //Guardar pago
 export async function createPago(pago: PaymentInputForm) {
-  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/pagos`, {
     method: "POST",
     headers: {
       Accept: "application/json",
       "content-type": "application/json",
-      Cookie: cookieStore.toString(),
     },
     body: JSON.stringify(pago),
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text();
-    throw Error(`No se pudo guardar: ${error}`);
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    await getErrorMessage(respuesta, "No se pudo guardar");
   }
 
   return await respuesta.json();
@@ -27,19 +25,18 @@ export async function createPago(pago: PaymentInputForm) {
 
 //Obtener pagos
 export async function getAllPagos() {
-  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/pagos`, {
     method: "GET",
     headers: {
       Accept: "application/json",
-      Cookie: cookieStore.toString(),
     },
-    cache: "no-store",
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text();
-    throw Error(`No se obtuvieron los datos: ${error}`);
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    await getErrorMessage(respuesta, "No se obtuvieron los datos");
   }
 
   return respuesta.json();
@@ -47,20 +44,20 @@ export async function getAllPagos() {
 
 //Editar Pagos
 export async function updatePagos(pago: UpdatePago) {
-  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/pagos/${pago.id}`, {
     method: "PUT",
     headers: {
       Accept: "application/json",
       "content-type": "application/json",
-      Cookie: cookieStore.toString(),
     },
     body: JSON.stringify(pago),
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text();
-    throw Error(`No se actualizaron los datos ${error}`);
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    await getErrorMessage(respuesta, "No se pudo actualizar");
   }
 
   return respuesta.json();
@@ -69,19 +66,19 @@ export async function updatePagos(pago: UpdatePago) {
 // Eliminar Pagos
 
 export async function deletePagos(id: number) {
-  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/pagos/${id}`, {
     method: "DELETE",
     headers: {
       Accept: "application/json",
       "content-type": "application/json",
-      Cookie: cookieStore.toString(),
     },
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text();
-    throw Error(`No se eliminaron los datos ${error}`);
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    await getErrorMessage(respuesta, "No se pudo eliminar");
   }
 
   return id;
@@ -89,19 +86,18 @@ export async function deletePagos(id: number) {
 
 //Monto total
 export async function totalMontoMeses() {
-  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/meses-monto-total`, {
     method: "GET",
     headers: {
       Accept: "application/json",
-      Cookie: cookieStore.toString(),
     },
-    cache: "no-store",
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text();
-    throw Error(`No se obtuvieron los datos: ${error}`);
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    await getErrorMessage(respuesta, "No se pudo obtener los montos");
   }
 
   return respuesta.json();
@@ -109,19 +105,21 @@ export async function totalMontoMeses() {
 
 //Top recibos
 export async function topRecibosActuales() {
-  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/top-recibos`, {
     method: "GET",
     headers: {
       Accept: "application/json",
-      Cookie: cookieStore.toString(),
     },
-    cache: "no-store",
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text();
-    throw Error(`No se obtuvieron los datos del top: ${error}`);
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    await getErrorMessage(
+      respuesta,
+      "No se pudideron mostrar los recibos más altos",
+    );
   }
 
   return respuesta.json();

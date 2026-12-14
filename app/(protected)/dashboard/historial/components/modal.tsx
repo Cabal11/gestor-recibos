@@ -24,8 +24,9 @@ import {
 } from "@/types/pago.schema";
 import { useUpdatePagos } from "@/hooks/pagos/usePago";
 
-import { toastPromise } from "@/lib/notifications/toast";
+
 import { Loader2, Save } from "lucide-react";
+import { toast } from "sonner";
 
 interface EditRecibo {
   payment: UpdatePago;
@@ -37,7 +38,7 @@ interface EditRecibo {
 const estados = ["pagado", "pendiente", "vencido"];
 
 export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
-  const updateMutation = useUpdatePagos();
+  const useUpdateMutation = useUpdatePagos();
 
   const [formData, setFormData] = useState<UpdatePago>({
     id: payment.id,
@@ -93,19 +94,15 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
       return;
     }
 
-    toastPromise(
-      updateMutation.mutateAsync(result.data).then((data) => {
-        handleOpenChange(false);
-        return data;
-      }),
-      {
-        loading: "Actualizando...",
-        error: "No se pudo actualizar",
-        success: "Actualizado correctamente",
+    toast.promise(useUpdateMutation.mutateAsync(result.data), {
+      loading: "Actualizando...",
+      success: () => {
+        onOpenChange(false);
+        return "Actualizado correctamente";
       },
-    );
-
-    
+      error: (err) =>
+        err instanceof Error ? err.message : "No se pudo actualizar",
+    });
   };
 
   return (
@@ -237,20 +234,20 @@ export function EditModal({ payment, open, onOpenChange }: EditRecibo) {
             </DialogClose>
 
             <Button
-              disabled={updateMutation.isPending}
+              disabled={useUpdateMutation.isPending}
               type="submit"
               variant="default"
               className="h-10 w-full min-w-32 rounded-lg shadow-sm sm:w-auto"
             >
               <span className="inline-flex items-center gap-2">
-                {updateMutation.isPending ? (
+                {useUpdateMutation.isPending ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : (
                   <Save className="size-4" />
                 )}
 
                 <span>
-                  {updateMutation.isPending ? "Actualizando..." : "Actualizar"}
+                  {useUpdateMutation.isPending ? "Actualizando..." : "Actualizar"}
                 </span>
               </span>
             </Button>

@@ -16,9 +16,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { EditModal } from "./components/modal";
 
-import { toastPromise } from "@/lib/notifications/toast";
+
 import { useDeletePagos, useGetPagos } from "@/hooks/pagos/usePago";
 import { UpdatePago } from "@/types/pago.schema";
+import { toast } from "sonner";
 
 function HistorialPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,10 +31,11 @@ function HistorialPage() {
   const deleteMutation = useDeletePagos();
 
   function handleDelete(id: number) {
-    toastPromise(deleteMutation.mutateAsync(id), {
+    toast.promise(deleteMutation.mutateAsync(id), {
       loading: "Eliminando...",
       success: "Eliminado correctamente",
-      error: "No se pudo eliminar",
+      error: (err) =>
+        err instanceof Error ? err.message : "No se pudo eliminar",
     });
   }
 

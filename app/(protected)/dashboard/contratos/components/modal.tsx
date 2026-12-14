@@ -64,43 +64,32 @@ export function EditModal({ contrato, open, onOpenChange }: EditContrato) {
   }
 
   const handleSave = async () => {
-    try {
-      const data: ContratoUpdate = {
-        id: contrato.id,
-        tipo: formData.tipo,
-        numero: formData.numero,
-      };
+    const data: ContratoUpdate = {
+      id: contrato.id,
+      tipo: formData.tipo,
+      numero: formData.numero,
+    };
 
-      const result = contratoUpdateSchema.safeParse(data);
+    const result = contratoUpdateSchema.safeParse(data);
 
-      if (!result.success) {
-        const fieldErrors = result.error.flatten().fieldErrors;
-        setError({
-          tipo: fieldErrors.tipo?.[0],
-          numero: fieldErrors.numero?.[0],
-        });
-        return;
-      }
-      //Enviar al server
-      toast.promise(
-        async () => {
-          await updateMutation.mutateAsync(result.data);
-        },
-        {
-          loading: "Actualizando....",
-          success: () => {
-            onOpenChange(false);
-            return "Actualizado correctamente";
-          },
-          error: "No se pudo actualizar",
-        },
-      );
-    } catch (error) {
-      console.error(error);
-      toast.error("No se pudo actualizar la información", {
-        description: "Ocurrió un error al intentar actualizar la información.",
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+      setError({
+        tipo: fieldErrors.tipo?.[0],
+        numero: fieldErrors.numero?.[0],
       });
+      return;
     }
+    //Enviar al server
+    toast.promise(updateMutation.mutateAsync(result.data), {
+      loading: "Actualizando....",
+      success: () => {
+        onOpenChange(false);
+        return "Actualizado correctamente";
+      },
+      error: (err) =>
+        err instanceof Error ? err.message : "No se pudo actualizar",
+    });
   };
 
   return (

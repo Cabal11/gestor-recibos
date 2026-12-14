@@ -53,26 +53,18 @@ export default function ContratosForm() {
       return;
     }
     //Enviar si todo esta bien
-    try {
-      toast.promise(
-        async () => {
-          await createContratoMutation.mutateAsync(result.data);
-        },
-        {
-          loading: "Enviando...",
-          success: () => {
-            setFormData(emptyContrato());
-            return `${formData.tipo} fue guardado`;
-          },
-          error: "No se pudo guardar la información",
-        },
-      );
-    } catch (error) {
-      console.error(error);
-      toast.error("No se pudo guardar la información", {
-        description: "Ocurrió un error al intentar guardar la información.",
-      });
-    }
+
+    toast.promise(createContratoMutation.mutateAsync(result.data), {
+      loading: "Enviando...",
+      success: () => {
+        setFormData(emptyContrato());
+        return `${result.data.tipo} fue guardado`;
+      },
+      error: (err) =>
+        err instanceof Error
+          ? err.message
+          : "No se pudo guardar la información",
+    });
   };
 
   return (

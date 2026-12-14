@@ -1,28 +1,24 @@
-"use server";
-
 import { ContratoInputForm, ContratoUpdate } from "@/types/contrato.schema";
 import { API_URL } from "@/lib/api";
-import { cookies } from "next/headers";
-
-//Los mensajes de error controlados del backend
-//vienen en la propiedad message
+import { getErrorMessage } from "@/lib/error/handle-error";
 
 
 // Obtener todos los Contratos
 export async function getContratos() {
-  const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/contratos`, {
     method: "GET",
     headers: {
       Accept: "application/json",
-      Cookie: cookieStore.toString(),
     },
-    cache: "no-store"
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text();
-    throw Error(`No se obtuvieron los datos: ${error}`);
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    throw new Error(
+      await getErrorMessage(respuesta, "No se obtuvieron los datos"),
+    );
   }
 
   return respuesta.json();
@@ -30,69 +26,62 @@ export async function getContratos() {
 
 // Obtener un Contrato por ID
 export async function getContrato(id: number) {
-  try {
-    const respuesta = await fetch(`${API_URL}/contratos/${id}`, {
-      method: "GET",
-      credentials: "include",
-      headers: {
-        "content-type": "application/json",
-      },
-    });
-    if (!respuesta.ok) {
-      throw new Error(`No se obtuvieron los datos: ${respuesta.status}`);
+  const respuesta = await fetch(`${API_URL}/contratos/${id}`, {
+    method: "GET",
+    credentials: "include",
+    headers: {
+      "content-type": "application/json",
+    },
+  });
+  if (!respuesta.ok) {
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
     }
-
-    return respuesta.json();
-  } catch (error) {
-    console.error(error);
-    if (error instanceof TypeError) {
-      throw new Error("Problemas al conectar con el servidor");
-    }
-    throw Error;
+    throw new Error(
+      await getErrorMessage(respuesta, "No se obtuvo el contrato"),
+    );
   }
+
+  return respuesta.json();
 }
 
 // Crear Contrato
 export async function createContrato(contrato: ContratoInputForm) {
-  try {
-     const cookieStore = await cookies();
-    const respuesta = await fetch(`${API_URL}/contratos`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "content-type": "application/json",
-        Cookie: cookieStore.toString(),
-      },
-      body: JSON.stringify(contrato),
-    });
-
-   if (!respuesta.ok) {
-     const error = await respuesta.text();
-     throw Error(`No se pudo guardar: ${error}`);
-   }
-
-    return respuesta.json();
-  } catch (error) {
-    console.log(error)
-  }
-}
-
-// Editar Contrato
-export async function editContrato(contrato: ContratoUpdate) {
-   const cookieStore = await cookies();
-  const respuesta = await fetch(`${API_URL}/contratos/${contrato.id}`, {
-    method: "PUT",
+  const respuesta = await fetch(`${API_URL}/contratos`, {
+    method: "POST",
     headers: {
       Accept: "application/json",
       "content-type": "application/json",
-      Cookie: cookieStore.toString(),
     },
     body: JSON.stringify(contrato),
   });
 
   if (!respuesta.ok) {
-    const error = await respuesta.text();
-    throw Error(`No se actualizaron los datos ${error}`);
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    throw new Error(await getErrorMessage(respuesta, "No se pudo guardar"));
+  }
+
+  return respuesta.json();
+}
+
+// Editar Contrato
+export async function editContrato(contrato: ContratoUpdate) {
+  const respuesta = await fetch(`${API_URL}/contratos/${contrato.id}`, {
+    method: "PUT",
+    headers: {
+      Accept: "application/json",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(contrato),
+  });
+
+  if (!respuesta.ok) {
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    throw new Error(await getErrorMessage(respuesta, "No se pudo actualizar"));
   }
 
   return respuesta.json();
@@ -100,21 +89,21 @@ export async function editContrato(contrato: ContratoUpdate) {
 
 // Eliminar Contrato
 export async function deleteContrato(id: number) {
-   const cookieStore = await cookies();
   const respuesta = await fetch(`${API_URL}/contratos/${id}`, {
     method: "DELETE",
-    credentials: "include",
+
     headers: {
       Accept: "application/json",
       "content-type": "application/json",
-      Cookie: cookieStore.toString(),
     },
   });
 
-   if (!respuesta.ok) {
-     const error = await respuesta.text();
-     throw Error(`No se eliminaron los datos ${error}`);
-   }
+  if (!respuesta.ok) {
+    if (respuesta.status === 401) {
+      throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+    }
+    throw new Error(await getErrorMessage(respuesta, "No se pudo eliminar"));
+  }
 
   return id;
 }

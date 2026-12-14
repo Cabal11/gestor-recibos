@@ -28,8 +28,6 @@ import { useUpdatePagos } from "@/hooks/pagos/usePago";
 
 import { NumericFormat } from "react-number-format";
 
-import { toastError } from "@/lib/notifications/toast";
-
 interface PagoModal {
   pago: UpdatePago;
   open: boolean;
@@ -71,46 +69,37 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
   }
 
   const handleSave = async () => {
-    try {
-      const data: UpdatePago = {
-        id: pago.id,
-        tipo: formData.tipo,
-        monto: formData.monto,
-        fecha: formData.fecha,
-        estado: formData.estado,
-      };
-      
-      const result = updatePagoSchema.safeParse(data);
-      
+    const data: UpdatePago = {
+      id: pago.id,
+      tipo: formData.tipo,
+      monto: formData.monto,
+      fecha: formData.fecha,
+      estado: formData.estado,
+    };
 
-      if (!result.success) {
-        const fieldErrors = result.error.flatten().fieldErrors;
-        setError({
-          tipo: fieldErrors.tipo?.[0],
-          monto: fieldErrors.monto?.[0],
-          fecha: fieldErrors.fecha?.[0],
-          estado: fieldErrors.estado?.[0],
-        });
-        return;
-      }
-      //Enviar al server
+    const result = updatePagoSchema.safeParse(data);
 
-      toast.promise(
-        async () => {
-          await updateMutation.mutateAsync(result.data);
-        },
-        {
-          loading: "Actualizando....",
-          error: "No se pudo actualizar",
-          success: () => {
-            handleOpenChange(false);
-            return "Actualizado correctamente";
-          },
-        },
-      );
-    } catch (error) {
-      toastError();
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+      setError({
+        tipo: fieldErrors.tipo?.[0],
+        monto: fieldErrors.monto?.[0],
+        fecha: fieldErrors.fecha?.[0],
+        estado: fieldErrors.estado?.[0],
+      });
+      return;
     }
+
+    //Enviar al server
+    toast.promise(updateMutation.mutateAsync(result.data), {
+      loading: "Actualizando....",
+      success: () => {
+        handleOpenChange(false);
+        return "Actualizado correctamente";
+      },
+      error: (err) =>
+        err instanceof Error ? err.message : "No se pudo actualizar",
+    });
   };
 
   return (
