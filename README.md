@@ -16,6 +16,15 @@ Aplicación fullstack para registrar pagos y contratos de servicios en un solo l
 
 ![Historial de pagos](./docs/screenshots/Historial.png)
 
+## Demo para reclutadores
+
+| Recurso | Acceso |
+| --- | --- |
+| Aplicación web | `[https://gestor-recibos.vercel.app/]` |
+| API docs (Scalar) | `[https://demo-app-recibos.onrender.com]` |
+| Usuario demo | `[admin@admin.com]` |
+| Contraseña demo | `[Admin1234]` |
+
 ## Características principales
 
 - Registro, consulta, edición y eliminación de pagos.
