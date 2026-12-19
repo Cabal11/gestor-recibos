@@ -1,8 +1,7 @@
 import cors from "cors"
 
 const allowedOrigins = [
-  process.env.FRONTEND_URL,
-  process.env.FRONTEND_URL_DEV].filter((origin): origin is string => Boolean(origin));
+  process.env.FRONTEND_URL].filter((origin): origin is string => Boolean(origin));
 
 export const corsOptions: cors.CorsOptions = {
   origin: (origin, callback) => {
@@ -15,7 +14,7 @@ export const corsOptions: cors.CorsOptions = {
     return callback(new Error("Origen no permitido por CORS"));
   },
 
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  methods: ["GET", "POST", "PUT", "DELETE"],
 
   allowedHeaders: ["Content-Type", "Authorization"],
 

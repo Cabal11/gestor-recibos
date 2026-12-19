@@ -20,10 +20,10 @@ Aplicación fullstack para registrar pagos y contratos de servicios en un solo l
 
 | Recurso | Acceso |
 | --- | --- |
-| Aplicación web | `[https://gestor-recibos.vercel.app/]` |
-| API docs (Scalar) | `[https://demo-app-recibos.onrender.com]` |
+| Aplicación web | [https://gestor-recibos.vercel.app/] |
+| API docs (Scalar) | [https://demo-app-recibos.onrender.com] |
 | Usuario demo | `[admin@admin.com]` |
-| Contraseña demo | `[Admin1234]` |
+| Contraseña demo | `[admin1234]` |
 
 ## Características principales
 

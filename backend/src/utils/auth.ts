@@ -9,15 +9,16 @@ export const auth = betterAuth({
     provider: "postgresql", // or "mysql", "sqlite", ...etc
   }),
 
-  trustedOrigins: [process.env.FRONTEND_URL!, process.env.FRONTEND_URL_DEV!],
+  trustedOrigins: [process.env.FRONTEND_URL!],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
   },
   advanced: {
     defaultCookieAttributes: {
-      secure: true,
       httpOnly: true,
+      secure: true,
+      sameSite: "Lax",
     },
   },
 });

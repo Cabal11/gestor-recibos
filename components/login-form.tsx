@@ -31,11 +31,17 @@ import { useState } from "react";
 import { FormErrors, getFieldErrors, loginSchema } from "@/types/auth.schema";
 import { toast } from "sonner";
 
+import { ServerStatusBanner } from "./server-status-banner";
+import { useServerStatus } from "@/hooks/use-server-status";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  //Variables para el estado del servidor
+  const { status } = useServerStatus();
+  const waking = status === "waking";
+
   const [errors, setErrors] = useState<FormErrors>({});
   const [pending, setPending] = useState(false);
 
@@ -63,6 +69,7 @@ export function LoginForm({
         </CardHeader>
 
         <CardContent>
+          <ServerStatusBanner />
           <form
             noValidate
             onSubmit={async (e) => {
@@ -88,7 +95,6 @@ export function LoginForm({
               try {
                 await SignIn(result.data.email, result.data.password);
               } catch (error) {
-                
                 toast.error(
                   error instanceof Error
                     ? error.message
@@ -132,8 +138,16 @@ export function LoginForm({
               </Field>
 
               <Field className="gap-4 pt-1">
-                <Button type="submit" disabled={pending} className={authButton}>
-                  {pending ? "Iniciando sesión..." : "Iniciar sesión"}
+                <Button
+                  type="submit"
+                  disabled={pending || waking}
+                  className={authButton}
+                >
+                  {waking
+                    ? "Esperando el servidor"
+                    : pending
+                      ? "Iniciando sesión..."
+                      : "Iniciar sesión"}
                 </Button>
                 <FieldDescription className="text-center">
                   ¿No tienes cuenta?{" "}

@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet"
 import type { Request, Response } from "express";
 import { apiReference } from "@scalar/express-api-reference";
 import { errorHandler } from "./src/middleware/errorHandler.ts";
@@ -12,14 +13,14 @@ import contratosRoutes from "./src/routes/contrato.route.ts";
 import { session } from "./src/controllers/session.controller.ts";
 
 const app = express();
-
+app.use(helmet())
 app.use(cors(corsOptions));
 
 //Better auth
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 //Middlewares
-app.use(express.json());
+app.use(express.json({limit: "100kb"}));
 
 //Rutas
 app.get("/api/session", session);

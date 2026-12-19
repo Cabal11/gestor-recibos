@@ -34,12 +34,18 @@ import {
 } from "@/lib/styles/auth-styles";
 import { FormErrors, getFieldErrors, signupSchema } from "@/types/auth.schema";
 import { SignUp } from "@/lib/auth/auth";
-import { email } from "zod";
+import { ServerStatusBanner } from "./server-status-banner";
+import { useServerStatus } from "@/hooks/use-server-status";
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<typeof Card>) {
+  //Variables para el estado del servidor
+  const { status } = useServerStatus();
+  const waking = status === "waking";
+
+  //Validacion de formulario
   const router = useRouter();
   const [errors, setErrors] = useState<FormErrors>({});
   const [pending, setPending] = useState(false);
@@ -60,6 +66,7 @@ export function SignupForm({
       </CardHeader>
 
       <CardContent>
+        <ServerStatusBanner />
         <form
           noValidate
           onSubmit={async (e) => {
@@ -156,8 +163,16 @@ export function SignupForm({
 
             <FieldGroup className="gap-4 pt-1">
               <Field>
-                <Button type="submit" disabled={pending} className={authButton}>
-                  {pending ? "Creando cuenta..." : "Crear cuenta"}
+                <Button
+                  type="submit"
+                  disabled={pending || waking}
+                  className={authButton}
+                >
+                  {waking
+                    ? "Esperando el servidor"
+                    : pending
+                      ? "Creando cuenta..."
+                      : "Crear cuenta"}
                 </Button>
                 <FieldDescription className="px-6 text-center">
                   ¿Ya tienes una cuenta?{" "}

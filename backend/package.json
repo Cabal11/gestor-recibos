@@ -29,6 +29,7 @@
     "better-auth": "^1.7.28",
     "cors": "^2.8.6",
     "express": "^5.2.1",
+    "helmet": "^9.0.0",
     "pg": "^8.23.1",
     "swagger-autogen": "^2.23.7"
   }

@@ -15,19 +15,10 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 
-import {
-  GalleryVerticalEndIcon,
-  House,
-  Wallet,
-  FileText,
-  ReceiptText,
-} from "lucide-react";
+import { House, Wallet, FileText } from "lucide-react";
 
 import { authClient } from "@/lib/auth/auth_client";
-
-
-
-
+import { ServerStatusIndicator } from "./server-status-indicator";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session, isPending } = authClient.useSession();
@@ -85,6 +76,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
 
       <SidebarFooter className="p-3">
+        <ServerStatusIndicator />
         {!isPending && user && <NavUser user={data.user} />}
       </SidebarFooter>
 
