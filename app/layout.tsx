@@ -17,8 +17,32 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Registros",
-  description: "Web para llevar control de tus finanzas",
+  title: "Control de Pagos y Contratos",
+  description:
+    "Aplicación para registrar pagos, contratos y servicios con número de referencia. Gestión completa CRUD para control financiero.",
+  keywords: "pagos, contratos, servicios, finanzas, control, registro, referencia",
+  openGraph: {
+    title: "Control de Pagos y Contratos",
+    description:
+      "Aplicación para registrar pagos, contratos y servicios con número de referencia",
+    images: [
+      {
+        url: "/media-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Control de Pagos y Contratos",
+      },
+    ],
+    type: "website",
+    siteName: "App de Finanzas",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Control de Pagos y Contratos",
+    description:
+      "Aplicación para registrar pagos, contratos y servicios con número de referencia",
+    images: ["/media-image.png"],
+  },
 };
 
 export default function RootLayout({
