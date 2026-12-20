@@ -26,9 +26,9 @@ function RegistrarForm() {
 
   const createMutation = useCreatePagos();
 
-  const empty = (): PaymentInputForm => ({
+  const empty = (fechaSeleccionada?: string): PaymentInputForm => ({
     tipo: "",
-    fecha: fechaActual,
+    fecha: fechaSeleccionada ?? fechaActual,
     monto: NaN,
     estado: "pagado",
   });
@@ -57,7 +57,7 @@ function RegistrarForm() {
     toast.promise(createMutation.mutateAsync(result.data), {
       loading: "Guardando...",
       success: () => {
-        setNewRecibo(empty());
+        setNewRecibo(empty(result.data.fecha));
         return "Guardado correctamente";
       },
       error: (err) =>
