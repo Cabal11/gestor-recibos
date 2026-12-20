@@ -91,16 +91,18 @@ export async function deletePago(id: number, userId: string) {
   }
 }
 
-//----------TOP 5 recibos mas caros-------------
+//----------TOP 5 recibos mas caros del mes actual-------------
 export async function topRecibosCarosActual(userId: string) {
-  const resultado = await prisma.pago.findMany({
-    where: { userId: userId },
-    select: { tipo: true, monto: true },
-    take: 5,
-    orderBy: { monto: "desc" },
-  });
+  const resultado = await prisma.$queryRaw<{
+    id: number;
+    tipo: string;
+    monto: string;
+  }>`SELECT id, tipo, monto FROM pago WHERE "userId" = ${userId} 
+    AND TO_DATE(fecha, 'YYYY-MM-DD') >= DATE_TRUNC('month', CURRENT_DATE)::date
+    AND TO_DATE(fecha, 'YYYY-MM-DD') < DATE_TRUNC('month', CURRENT_DATE)::date + INTERVAL '1 month'
+    ORDER BY monto::decimal DESC LIMIT 5`;
 
-  if (resultado.length === 0) {
+  if (!resultado) {
     return 0;
   }
   return resultado;
