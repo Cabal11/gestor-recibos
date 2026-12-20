@@ -89,7 +89,7 @@ export default function DashboardPage() {
                   Mes actual
                 </CardTitle>
 
-                <CardDescription>Total de pagos registrados</CardDescription>
+                <CardDescription>Total del periodo actual</CardDescription>
               </div>
 
               <div className="rounded-xl bg-primary/10 p-3 text-primary">

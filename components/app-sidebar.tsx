@@ -63,19 +63,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader className="gap-3 p-3">
+      <SidebarHeader className="gap-1 p-2">
         <WorkspaceBrand />
-
-        <div className="flex items-center justify-start">
-          <ModeToggle />
-        </div>
+        <ModeToggle />
       </SidebarHeader>
 
-      <SidebarContent className="px-2">
+      <SidebarContent>
         <NavMain items={data.navMain} />
       </SidebarContent>
 
-      <SidebarFooter className="p-3">
+      {/* className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0" */}
+      <SidebarFooter className="p-2">
         <ServerStatusIndicator />
         {!isPending && user && <NavUser user={data.user} />}
       </SidebarFooter>
