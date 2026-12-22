@@ -121,24 +121,6 @@ function RegistrarForm() {
             <ErrorMessage message={errors.tipo} />
           </div>
 
-          {/* Fecha */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="fecha">
-              Fecha de pago
-            </label>
-
-            <Input
-              className="h-11 rounded-lg bg-background shadow-none"
-              id="fecha"
-              type="date"
-              aria-invalid={!!errors.fecha}
-              value={newRecibo.fecha}
-              onChange={(e) => handleChange("fecha", e.currentTarget.value)}
-            />
-
-            <ErrorMessage message={errors.fecha} />
-          </div>
-
           {/* Monto */}
           <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="monto">
@@ -165,6 +147,24 @@ function RegistrarForm() {
             />
 
             <ErrorMessage message={errors.monto} />
+          </div>
+
+          {/* Fecha */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="fecha">
+              Fecha de pago
+            </label>
+
+            <Input
+              className="h-11 rounded-lg bg-background shadow-none"
+              id="fecha"
+              type="date"
+              aria-invalid={!!errors.fecha}
+              value={newRecibo.fecha}
+              onChange={(e) => handleChange("fecha", e.currentTarget.value)}
+            />
+
+            <ErrorMessage message={errors.fecha} />
           </div>
 
           {/* Estado */}

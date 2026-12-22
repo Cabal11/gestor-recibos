@@ -145,24 +145,6 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
               <ErrorMessage message={error.tipo} />
             </Field>
 
-            {/* Fecha */}
-            <Field className="gap-2">
-              <Label className="text-sm font-medium" htmlFor="fecha">
-                Fecha de pago
-              </Label>
-
-              <Input
-                className="h-11 rounded-lg bg-background shadow-none"
-                id="fecha"
-                type="date"
-                aria-invalid={!!error.fecha}
-                value={formData.fecha}
-                onChange={(e) => handleChange("fecha", e.currentTarget.value)}
-              />
-
-              <ErrorMessage message={error.fecha} />
-            </Field>
-
             {/* Monto */}
             <Field className="gap-2">
               <Label className="text-sm font-medium" htmlFor="monto">
@@ -192,6 +174,24 @@ export function EditModal({ pago, open, onOpenChange }: PagoModal) {
               />
 
               <ErrorMessage message={error.monto} />
+            </Field>
+
+            {/* Fecha */}
+            <Field className="gap-2">
+              <Label className="text-sm font-medium" htmlFor="fecha">
+                Fecha de pago
+              </Label>
+
+              <Input
+                className="h-11 rounded-lg bg-background shadow-none"
+                id="fecha"
+                type="date"
+                aria-invalid={!!error.fecha}
+                value={formData.fecha}
+                onChange={(e) => handleChange("fecha", e.currentTarget.value)}
+              />
+
+              <ErrorMessage message={error.fecha} />
             </Field>
 
             {/* Estado */}
